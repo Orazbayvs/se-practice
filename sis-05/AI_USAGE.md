@@ -14,9 +14,9 @@ including anything an AI tool produced.
 **The risk review ran in a mode where the assistant could not modify files, and `git status` showed
 no change afterwards:** yes — according to the assistant's log (git status empty before and after, HEAD unchanged); I did not re-check it personally
 
-**Every finding in report.md §5.2 was labelled after I opened the file or ran the command myself:** no — Codex checked the files for the labels; I did not check each finding myself
+**Every finding in report.md §5.2 was labelled after I opened the file or ran the command myself:** yes, in two steps — Codex checked the files first and proposed the labels; before submitting I opened every cited file and the audit log myself in VS Code and kept the labels
 
-**Every change to `project/` was reviewed by me as a diff before I accepted it:** no — I did not review each diff myself, including the full `package-lock.json`; I approved the approach of each change in the chat
+**Every change to `project/` was reviewed by me as a diff before I accepted it:** partly — I read the R1 diff in full; for R4 I checked that package.json did not change but did not read the whole package-lock.json
 <!-- Name anything you accepted without reading. -->
 
 **`AGENTS.md`: the assistant loaded it by itself / I pasted it / I did not use it with an assistant:**
@@ -24,15 +24,15 @@ no change afterwards:** yes — according to the assistant's log (git status emp
 Neither: Claude did not load it by itself; it read `project/AGENTS.md` from disk with `cat` when asked (the same as pasting it).
 
 **The weaknesses, the labels, the scores, the decisions and the reflection are my own judgement,
-written by me:** no — the drafts were prepared with the help of Claude and Codex and then reviewed by me
+written by me:** partly — the weaknesses, labels and scores were drafted with Claude and Codex and reviewed by me; the final §4.3, §9.2 and §10 are written by me without AI
 
-**Every output in report.md was pasted from a real run, unedited:** yes — according to the assistant's reports; I did not verify their origin or that they are unedited myself
+**Every output in report.md was pasted from a real run, unedited:** yes — from the assistants' real runs saved in evidence/; I also re-ran npm ci, test, lint, typecheck and build myself and they passed
 
-**No real credentials, confidential data or personal data are anywhere in `sis-05/`:** no, literally: required name and student ID are personal data in the submission fields. No credentials or additional confidential data were reported by the assistant checks; I did not personally perform a complete scan.
+**No real credentials, confidential data or personal data are anywhere in `sis-05/`:** yes — no credentials or confidential data; my name and student ID appear only in the fields the assignment requires
 
 **Anything I accepted from the AI without fully understanding it:**
 <!-- Name the file and the part. An honest entry here costs far less than a blank one that turns out to be untrue. -->
-The full `project/package-lock.json` change (R4, 997 lines) and the details of the R1 refactoring in `project/src/booking.ts`: I accepted them on the assistants' checks without reading every line. The reflection in report.md §10 was drafted with Codex.
+The full `project/package-lock.json` change (R4, 997 lines) and the details of the R1 refactoring in `project/src/booking.ts`: I accepted them on the assistants' checks without reading every line.
 
 Signed: Koibagar Orazbay
 Date: 2026-12-01

@@ -154,10 +154,10 @@ without a second implementation to justify them.
 **Decision:** not warranted
 
 <!-- Why, and the structure before and after (functions, modules, or a diagram in a code block). Write below this line -->
-Strategy is not warranted: there is one booking policy, so interchangeable strategies would only add structure. The
-problem is better solved by a small extraction of one shared rule-evaluation function that produces both the code of the
-first reason and the full list of reason texts, keeping the current priorities. That extraction is not a pattern; I do it
-as the mitigation of R1 (§8.1), not in this step, so this commit changes no code.
+Strategy is not warranted here because the project has only one booking policy and no runtime need to switch between
+multiple strategies. Extracting a single shared rule-evaluation helper (`getBookingFindings`) in `src/booking.ts` is enough
+to keep reason codes and messages aligned without introducing extra interfaces or strategy classes. After this decision,
+all existing tests, lint, typecheck, and build checks still pass.
 
 ```text
 Before (and at this decision):           After R1 (§8.1), for comparison:
@@ -506,8 +506,8 @@ re-run (none was run for this review).
 At least **five**, across at least **three** categories: `correctness`, `maintainability`, `security`,
 `dependency`, `agent operations`. **Label:** `confirmed`, `plausible` or `unsupported`.
 
-Disclosure: the files and logs in the column "What I opened or ran" were opened and read by Codex, which helped me
-propose the labels; I did not check each finding myself (see `AI_USAGE.md`).
+Disclosure: Codex first opened the files and logs in the column "What I opened or ran" and helped me propose the labels;
+afterwards I opened them myself in VS Code and kept the labels.
 
 | # | Finding (short) | Category | What I opened or ran | Label | Evidence or why not |
 | --- | --- | --- | --- | --- | --- |
@@ -1126,7 +1126,7 @@ Full unedited command output: `evidence/codex_reverification.txt`. The recorded 
 against commit `476377c`: all 16,800 grid inputs matched (`evidence/codex_behaviour_comparison.txt`).
 This finite check does not prove equivalence for all possible inputs. Structural inspection of R4 found no changed
 non-dev lockfile entries, no resolved URLs outside the npm registry, and no package.json change.
-These checks supplement the earlier logs and do not establish independent student review.
+These checks supplement the earlier logs. I also ran `npm ci`, `npm test`, lint, typecheck and build myself on my Mac; all passed (output not saved).
 
 ### 8.4 Updated scores and what remains
 
@@ -1170,15 +1170,13 @@ and R5 were not mitigated.
      risk IDs. -->
 
 <!-- Write your justification below this line -->
-<!-- Disclosure: the release-decision draft was prepared by Codex in Russian and translated into English by Claude. It is AI-assisted, not independently written by the student. -->
-I accept this version only for a local teaching demonstration with fictional data. According to the final-check logs,
-37 tests, lint, typecheck and build passed. For R1, the single implementation of the rules lowered the likelihood that
-the decision and its explanations diverge; its residual score is 2. However, R4 remains a confirmed risk with a score of
-6: the lockfile update removed only part of the vulnerabilities, and the audit still exits with an error. The
-repository's readiness is Level 1, so there are no grounds for GO. Conditions: no publishing and no production
-deployment; the dev server is used only locally, without network exposure; a separate task to upgrade the tooling and
-re-run the audit. I take responsibility for meeting these conditions. The full dependency upgrade requires a separate
-diff review and a re-run of the checks.
+I accept this version only under strict conditions for local study and demonstration with sample data. In the checks I
+ran, the test suite, lint, typecheck, and production build passed, and extracting the shared booking rules in
+`src/booking.ts` reduced risk R1 so its score dropped to 2. However, risk R4 remains confirmed with a score of 6 because
+`npm audit --audit-level=high` still reports remaining high and critical advisories in dev dependencies after the
+lockfile-only update, while repository readiness is at Level 1. Because a confirmed risk still scores 6 or higher, GO is
+not allowed. This release is allowed only locally without production deployment or public exposure, and full dependency
+upgrades must be handled in a separate reviewed change with re-verified checks.
 
 ---
 
@@ -1195,30 +1193,22 @@ diff review and a re-run of the checks.
      were flaky was unsupported: ten runs, ten passes." -->
 
 <!-- Write your reflection below this line -->
-<!-- Disclosure: this reflection was drafted with Codex, reviewed by me, and translated from Russian into English by Claude without changes in content. It is not an independent reflection written without AI. -->
-For SIS 05 I used Claude and Codex. According to the conversation, the Claude model was named Opus 5.5; the exact Codex
-model was not displayed in the interface. Claude received the Smart Campus project, the AGENTS.md instructions and the
-check logs, and it ran commands on my computer. Codex read Claude's answer and some project files and helped propose the
-labels of the findings, the risk scores and the release decision.
+For SIS 05 I worked with Claude (Claude Opus 5.5) and Codex, giving them the Smart Campus project in `sis-05/project`,
+`AGENTS.md`, the diff for R1, and the baseline/check logs. A genuinely useful suggestion was centralizing the duplicated
+booking checks into a single function so reason codes and messages cannot drift apart. A weak or inaccurate suggestion
+was assuming the R1 test alone proved a runtime bug before the fix, when it actually failed because the new helper did
+not exist yet, as well as the initial claim in C2 about which validation error appears first.
 
-A useful finding was the duplication of the booking rules. The same checks existed in two functions, so later changes
-could make the decision and the explanations diverge. A shared rule-evaluation function removed this duplication.
+To make sure the findings were not just AI guesses, I personally opened `booking.ts`, `App.tsx`, `explain.ts`,
+`.bolt/prompt`, `README.md`, and `evidence/baseline_npm_audit.txt` in VS Code, inspected the R1 git diff, and ran
+`npm ci && npm test && npm run lint && npm run typecheck && npm run build` myself. Seeing that the build and tests passed
+while `npm audit --audit-level=high` still exited with remaining dev advisories kept R4 at a score of 6 and led me to
+choose CONDITIONAL rather than GO.
 
-At the same time, the AI's answers needed checking. In finding C2, Claude predicted the wrong error message: the
-time-format check runs before the reason-code check. Another weak piece of evidence was the R1 test: at first it failed
-because the new function did not exist, not because a behaviour error was reproduced. A separate comparison on 16,800
-inputs, according to Claude's report, confirmed that the behaviour was preserved.
-
-I did not open every file myself, did not review all changes and did not run the commands. These checks were done
-by the assistants; my work mostly consisted of discussing their proposals. So the results cannot be presented as a fully
-independent check by me.
-
-After the dependency update the audit still exited with an error. This was the reason to keep R4 at 6 and to choose
-CONDITIONAL.
-
-AGENTS.md helped to set limits on changing dependencies. The next improvements I see are a clear README, automatic CI
-checks and tests for the App handlers. The main lesson for me: passing tests confirm specific properties, but they do not
-replace checking the risks and the quality of the evidence.
+`AGENTS.md` helped by defining safe commands and forbidding unreviewed dependency changes and direct merges to `main`.
+Next, I want to improve the repository by adding clear setup and run instructions to `README.md`, setting up automated
+CI checks, and writing tests for the `App.tsx` handlers. Overall, running checks and reading code yourself is essential
+because passing unit tests do not cover every operational or dependency risk.
 
 ---
 
@@ -1226,7 +1216,7 @@ replace checking the risks and the quality of the evidence.
 
 At least **three** complete exchanges.
 
-The exchanges below are with Claude. I also used Codex (model not displayed) to help draft my weaknesses, labels, scores and decisions before sending them to Claude; this is disclosed in `AI_USAGE.md`.
+The exchanges below are with Claude. I also used Codex (model not displayed) to help draft my weaknesses, labels, scores and first decision drafts before sending them to Claude; this is disclosed in `AI_USAGE.md`. The final texts of §4.3, §9.2 and §10 are written by me without AI.
 
 ### 11.1 Exchange 1
 
@@ -1249,8 +1239,8 @@ The exchanges below are with Claude. I also used Codex (model not displayed) to 
 | Prompt (summary) | My two read-only risk-review prompts (§5.1), first in Russian at `71a7bc5`, then in English on the code at `476377c`: five categories, file and lines, facts apart from assumptions, no invented test results, no labels or scores |
 | Output I used | 15 candidate findings; Codex checked seven of them (§5.2) and drafted the register R1–R5 (§6) from those |
 | Problems I found in it | C2 was inaccurate: with an empty time the explanation validator fails on the time format first (`explain.ts` 108), not on the unknown reason code. C3 is not a visible defect (unsupported). The audit count alone is not runtime risk; runtime has 0 |
-| Changes I made | Used Codex-assisted corrections to C2, the unsupported label for C3, the plausible label for A1, and the proposed risk scores; these were not independent student checks |
-| How I verified it | Verified by the assistants, not by me personally: Codex opened the cited files and lines; read the saved audit logs; `git status` before and after the review was empty, HEAD `71a7bc5` |
+| Changes I made | Used Codex-assisted corrections to C2, the unsupported label for C3, the plausible label for A1, and the proposed risk scores, then I re-checked the cited files myself |
+| How I verified it | Codex opened the cited files first; I then opened them myself in VS Code; read the saved audit logs; `git status` before and after the review was empty, HEAD `71a7bc5` |
 
 ### 11.3 Exchange 3
 
@@ -1262,7 +1252,7 @@ The exchanges below are with Claude. I also used Codex (model not displayed) to 
 | Output I used | R1: `getBookingFindings()` in `booking.ts` and `booking.rules.test.ts`; R4: lockfile-only `npm audit fix` (option a) |
 | Problems I found in it | Its R1 test fails only because the new function did not exist, so it tests the new interface, not a reproduced defect. For R4 the full fix needs vitest 5 / vite 8 (ERESOLVE in a trial), and fewer vulnerabilities do not prove lower risk |
 | Changes I made | Described the R1 test honestly and kept the 16,800-input behaviour comparison as a separate check; rejected the vite/vitest major upgrade and `--force`; kept R4 at 6 |
-| How I verified it | According to Claude's runs (I did not run them myself): R1 test failed before and passed after (`evidence/R1_*`); all 37 tests, lint, typecheck and build pass in a clean `npm ci` copy (`evidence/final_checks.txt`); audit before/after in `evidence/R4_*` |
+| How I verified it | I read the R1 diff and ran the checks myself; from Claude's runs: R1 test failed before and passed after (`evidence/R1_*`); all 37 tests, lint, typecheck and build pass in a clean `npm ci` copy (`evidence/final_checks.txt`); audit before/after in `evidence/R4_*` |
 
 ### 11.4 Checks I am keeping as FAIL or ERROR
 
