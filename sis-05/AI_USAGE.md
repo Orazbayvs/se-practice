@@ -6,9 +6,9 @@ including anything an AI tool produced.
 
 | Tool | Exact model / plan | Used for | Which files it touched |
 | --- | --- | --- | --- |
-| | | read-only risk review (Task 4) | none — "do not modify files" |
-| | | | |
-| | | | |
+| Claude (claude.ai desktop app, linked to my Mac) | Claude Opus 5.5 (`claude-opus-5-5`) | read-only risk review (Task 4) | none — "do not modify files"; `git status` empty before and after |
+| Claude (same) | Claude Opus 5.5 (`claude-opus-5-5`) | Tasks 1–2 and 6: copying the project, running the checks, repository map, `AGENTS.md`, readiness audit rows, a draft of AC1–AC5 and of the register's component/evidence/mitigation/owner/verification columns, §9.1 safeguards draft, putting my Russian decisions into English tables; it also ran the `git` commits on my machine under my git identity | `project/AGENTS.md`, `report.md`, `evidence/` |
+| Claude (same) | Claude Opus 5.5 (`claude-opus-5-5`) | Task 7: R1 and R4 patches, the R1 tests, the before/after runs | `project/src/booking.ts`, `project/src/booking.rules.test.ts`, `project/package-lock.json`, `evidence/R1_*`, `evidence/R4_*`, `evidence/final_checks.txt` |
 
 **The risk review ran in a mode where the assistant could not modify files, and `git status` showed
 no change afterwards:** yes / no
