@@ -1,0 +1,119 @@
+READ-ONLY RISK REVIEW (2nd, English prompt) — sis-05/project at commit 476377c
+Claude Opus 5.5, 2026-12-01
+
+Method: I read the files at 476377c with `git show 476377c:<path>` and `git ls-tree`, so the
+working tree was never checked out or written. No test, build, install or audit was run for
+this review. `git status --short sis-05` before and after: the same single line
+" M sis-05/submission.yml" (an edit of the checker.commit field made before this review, not by
+it); HEAD 626ef47 before and after.
+Version context: at 476377c, sis-05/project differs from the baseline b072291 only in AGENTS.md
+(`git diff --stat b072291 476377c -- sis-05/project`: 1 file). All source, test and lockfile
+lines below are therefore the baseline ones. Evidence logs cited: sis-05/evidence/baseline_*.txt,
+produced on 2026-11-30 from b072291 code (Node 22.23.5, npm 10.9.9, vitest 2.1.9).
+"Fact" = seen in the file or log. "Assumption" = my inference, not shown.
+
+── CORRECTNESS ─────────────────────────────────────────────────────────────
+
+1. Booking rules exist in two copies that can drift
+   Where: src/booking.ts 17–61 (getUnavailabilityReasons → texts) and 79–107
+          (availabilityReason → code); canBook 110–112 uses only the second;
+          App.tsx 80–82 shows canBook's decision with getBookingReasons' texts.
+   Fact: each rule (finite, 0–1440, start<end, start>now, ≤120, blocked, overlap) is written
+          twice with different control flow.
+   Assumption: no disagreement today; a later edit to one copy only would make the decision
+          and the reasons contradict each other.
+   Consequence: "Unavailable" with no or wrong reasons, or the reverse.
+   Verify: a property test over a grid asserting canBook(x) === (getBookingReasons(x).length
+          === 0); booking.test.ts calls getBookingReasons in only one test (139–148).
+
+2. Explain is offered for a result that has no reason code
+   Where: src/App.tsx 64–69 (any of start/end/current time not HH:MM → result without
+          reasonCode), 305 (explain box for any result), 96–103 (reasonCode passed as
+          undefined); src/explain.ts 108 (time-format check) and 114 (reason-code check).
+   Fact (reading): if start or end is empty, explainAvailability fails first at line 108 and the
+          page shows "Could not explain this request: Start and end must be times in HH:MM
+          format."; if only the current-time field is empty, start/end pass line 108 and the
+          page shows "… The reason code is not one of the six known codes." (line 114).
+   Assumption: an emptied <input type="time"> yields ""; not reproduced in a browser.
+   Consequence: a second, confusing error after the first one; the invalid-format path has
+          no reason code although 'invalid_time' exists.
+   Verify: npm run dev, clear Current time, Check, Explain; or unit-test the check logic once
+          it is a pure function.
+
+3. Input changes do not bump explainRequestId
+   Where: src/App.tsx onChange handlers near 158–161, 184–187, 206–209, 222–225; guard at 106.
+   Fact: they reset result and submitted but do not touch explainRequestId or explanation.
+   Assumption: probably not visible — the box is gated on `submitted && result` (305) and the
+          next Check increments the id (85) and clears the explanation (86).
+   Verify: read 85–89 with 305, or a component test with a slow adapter.
+
+4. Sorting the memoized bookings array during render
+   Where: src/App.tsx 396–397 (`roomBookings.sort(...)`), roomBookings from useMemo 54–57.
+   Fact: sort mutates in place. Assumption: the array is a filter() copy, so sampleBookings is
+          unchanged; only the order seen later by the checker changes. Low impact.
+   Verify: a test or `[...roomBookings].sort` review.
+
+── MAINTAINABILITY ─────────────────────────────────────────────────────────
+
+5. App.tsx mixes UI and logic and has no tests
+   Where: src/App.tsx (425 lines): parsing and decision 59–89, stale guard 92–117, JSX 119–422.
+   Fact: the tracked files at 476377c include only src/booking.test.ts and src/explain.test.ts;
+          vite.config.ts has no `test` block; package.json has no DOM test library.
+   Consequence: a regression in handleCheck / handleExplain / handleReset passes `npm test`.
+   Verify: `git ls-tree -r --name-only 476377c sis-05/project/src`; break a handler, run tests.
+
+6. Old test IDs collide with this SIS's risk IDs
+   Where: src/booking.test.ts 126 ("R1 AC1 …") and 139 ("R2 AC1 …").
+   Fact: new risk tests must start with the new risk IDs. Assumption: two meanings of "R1"
+          confuse a reader. Verify: grep "test('R" src/.
+
+7. Two separate time validators
+   Where: src/lib/availability.ts 2–8 vs src/explain.ts 74.
+   Assumption: they agree today for HH:MM; a change to one is not reflected in the other.
+
+── SECURITY ────────────────────────────────────────────────────────────────
+
+8. Dev server exposed through esbuild ≤0.24.2
+   Where: package-lock.json (vite 5.4.8 → esbuild 0.21.5); evidence/baseline_npm_audit.txt
+          (2026-11-30) lists GHSA-67mh-4wv8-2f99.
+   Fact: reported by npm audit. Assumption: affects `npm run dev` on the developer machine only;
+          evidence/baseline_npm_audit_--omit=dev.txt reports 0 for runtime packages.
+
+9. No code-level injection surface found
+   Fact: src/ has no dangerouslySetInnerHTML, innerHTML, eval or fetch (grep at baseline);
+          React escapes text. Assumption: src/explain.ts 64–70 (SYSTEM_INSTRUCTION) and
+          roomLabel would matter only if a real model adapter were added.
+
+── DEPENDENCY ──────────────────────────────────────────────────────────────
+
+10. Known advisories in dev dependencies
+    Source: evidence/baseline_npm_audit.txt (2026-11-30, lockfile of b072291 = 476377c):
+          24 vulnerabilities — 2 low, 7 moderate, 13 high, 2 critical; critical tinypool via
+          vitest 2.1.9, its fix needs vitest 5 (breaking). evidence/baseline_npm_audit_--omit=dev.txt:
+          0. Fact: runtime packages (react, react-dom, lucide-react) have no advisory in that log.
+    Assumption: exposure is the developer/CI machine, not users; the count is not the risk.
+          Advisory data changes over time, so a new run may differ.
+    Verify: npm ls tinypool esbuild; npm audit --omit=dev; npm audit --audit-level=high.
+
+11. A full fix is a breaking change
+    Fact: the log recommends `npm audit fix --force` → vitest@5. Assumption: may break the
+          vitest 2 config; must be reviewed under AGENTS.md.
+
+12. Stale browser data
+    Fact: evidence/baseline_npm_run_build.txt: "caniuse-lite is outdated". Low impact.
+
+── AGENT OPERATIONS ────────────────────────────────────────────────────────
+
+13. .bolt/prompt pulls against AGENTS.md
+    Where: .bolt/prompt 1 ("…worthy for production"), 3 (packages allowed "unless absolutely
+          necessary"); AGENTS.md 81 forbids unreviewed dependency changes.
+    Assumption: Bolt loads .bolt/prompt automatically and may not read AGENTS.md.
+
+14. The review gate is only text
+    Fact: AGENTS.md 83 ("Do not merge, and do not commit to `main` … a human reviews"); there
+          is no .github/ in the tree. Assumption: GitHub branch protection unknown.
+
+15. README has no commands
+    Fact: README.md is 3 lines (title, "Open in Bolt" link); setup is only in AGENTS.md.
+
+Not checked: the app in a browser, GitHub settings, any fresh test or audit run.
