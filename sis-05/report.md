@@ -1,8 +1,8 @@
 # SIS #05 — Report
 
-**Name:**
+**Name:** Koibagar Orazbay
 **Group:**
-**Date:**
+**Date:** 2026-12-01
 
 Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
 grader find your answers by them. You can add rows to any table, but never remove its header.
@@ -1018,13 +1018,22 @@ and R5 were not mitigated.
 
 ### 9.2 Release decision
 
-**Decision:** GO / CONDITIONAL / NO-GO
+**Decision:** CONDITIONAL
 
 <!-- Keep one word above. GO is not allowed while any confirmed risk still scores 6 or more.
      Then 80-150 words: the test evidence, the register, the readiness level. Name at least two
      risk IDs. -->
 
 <!-- Write your justification below this line -->
+<!-- My decision and reasons, written by me in Russian and translated into English by Claude without changing the content. -->
+I accept this version only for a local teaching demonstration with fictional data. According to the final-check logs,
+37 tests, lint, typecheck and build passed. For R1, the single implementation of the rules lowered the likelihood that
+the decision and its explanations diverge; its residual score is 2. However, R4 remains a confirmed risk with a score of
+6: the lockfile update removed only part of the vulnerabilities, and the audit still exits with an error. The
+repository's readiness is Level 1, so there are no grounds for GO. Conditions: no publishing and no production
+deployment; the dev server is used only locally, without network exposure; a separate task to upgrade the tooling and
+re-run the audit. I take responsibility for meeting these conditions. The full dependency upgrade requires a separate
+diff review and a re-run of the checks.
 
 ---
 
@@ -1047,6 +1056,8 @@ and R5 were not mitigated.
 ## 11. AI evidence appendix
 
 At least **three** complete exchanges.
+
+The exchanges below are with Claude. I also used Codex (model not displayed) to help draft my weaknesses, labels, scores and decisions before sending them to Claude; this is disclosed in `AI_USAGE.md`.
 
 ### 11.1 Exchange 1
 

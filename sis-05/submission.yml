@@ -13,10 +13,10 @@ schema: 1
 assignment: "sis-05"            # do not edit
 
 student:
-  name:                         # as in the university register
-  student_id:                   # e.g. 00X000000
+  name: "Koibagar Orazbay"       # as in the university register
+  student_id: "24B032151"      # e.g. 00X000000
   group:                        # your group code, as in the timetable
-  github:                       # username only, not a URL
+  github: "Orazbayvs"           # username only, not a URL
 
 assistant:
   tool:                         # the assistant you worked with, e.g. ChatGPT (web), Claude Code, Bolt.new
