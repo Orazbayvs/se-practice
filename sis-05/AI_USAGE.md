@@ -12,25 +12,27 @@ including anything an AI tool produced.
 | Codex | not displayed | drafts of my weaknesses, finding labels, risk scores and decisions, which I reviewed and then sent to Claude | none directly; its drafts reached `report.md` through my messages to Claude |
 
 **The risk review ran in a mode where the assistant could not modify files, and `git status` showed
-no change afterwards:** yes / no
+no change afterwards:** yes — according to the assistant's log (git status empty before and after, HEAD unchanged); I did not re-check it personally
 
-**Every finding in report.md §5.2 was labelled after I opened the file or ran the command myself:** yes / no
+**Every finding in report.md §5.2 was labelled after I opened the file or ran the command myself:** no — Codex checked the files for the labels; I did not check each finding myself
 
-**Every change to `project/` was reviewed by me as a diff before I accepted it:** yes / no
+**Every change to `project/` was reviewed by me as a diff before I accepted it:** no — I did not review each diff myself, including the full `package-lock.json`; I approved the approach of each change in the chat
 <!-- Name anything you accepted without reading. -->
 
 **`AGENTS.md`: the assistant loaded it by itself / I pasted it / I did not use it with an assistant:**
 <!-- Say which. The brief asks you to disclose a pasted file. -->
+Neither: Claude did not load it by itself; it read `project/AGENTS.md` from disk with `cat` when asked (the same as pasting it).
 
 **The weaknesses, the labels, the scores, the decisions and the reflection are my own judgement,
 written by me:** no — the drafts were prepared with the help of Claude and Codex and then reviewed by me
 
-**Every output in report.md was pasted from a real run, unedited:** yes / no
+**Every output in report.md was pasted from a real run, unedited:** yes — according to the assistant's reports; I did not verify their origin or that they are unedited myself
 
-**No real credentials, confidential data or personal data are anywhere in `sis-05/`:** yes / no
+**No real credentials, confidential data or personal data are anywhere in `sis-05/`:** yes — according to the assistant's checks no secrets were found (I did not run a full check myself); my name and student ID are only in the fields the assignment requires
 
 **Anything I accepted from the AI without fully understanding it:**
 <!-- Name the file and the part. An honest entry here costs far less than a blank one that turns out to be untrue. -->
+The full `project/package-lock.json` change (R4, 997 lines) and the details of the R1 refactoring in `project/src/booking.ts`: I accepted them on the assistants' checks without reading every line. The reflection in report.md §10 was drafted with Codex.
 
 Signed: Koibagar Orazbay
 Date: 2026-12-01

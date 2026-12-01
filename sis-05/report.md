@@ -372,6 +372,9 @@ re-run (none was run for this review).
 At least **five**, across at least **three** categories: `correctness`, `maintainability`, `security`,
 `dependency`, `agent operations`. **Label:** `confirmed`, `plausible` or `unsupported`.
 
+Disclosure: the files and logs in the column "What I opened or ran" were opened and read by Codex, which helped me
+propose the labels; I did not check each finding myself (see `AI_USAGE.md`).
+
 | # | Finding (short) | Category | What I opened or ran | Label | Evidence or why not |
 | --- | --- | --- | --- | --- | --- |
 | 1 | C1: booking rules duplicated in two functions | maintainability | opened `src/booking.ts` 17–61 and 79–107 | confirmed | the rules are written twice; I found no input where the results disagree today |
@@ -1050,6 +1053,30 @@ diff review and a re-run of the checks.
      were flaky was unsupported: ten runs, ten passes." -->
 
 <!-- Write your reflection below this line -->
+<!-- Disclosure: this reflection was drafted with Codex, reviewed by me, and translated from Russian into English by Claude without changes in content. It is not an independent reflection written without AI. -->
+For SIS 05 I used Claude and Codex. According to the conversation, the Claude model was named Opus 5.5; the exact Codex
+model was not displayed in the interface. Claude received the Smart Campus project, the AGENTS.md instructions and the
+check logs, and it ran commands on my computer. Codex read Claude's answer and some project files and helped propose the
+labels of the findings, the risk scores and the release decision.
+
+A useful finding was the duplication of the booking rules. The same checks existed in two functions, so later changes
+could make the decision and the explanations diverge. A shared rule-evaluation function removed this duplication.
+
+At the same time, the AI's answers needed checking. In finding C2, Claude predicted the wrong error message: the
+time-format check runs before the reason-code check. Another weak piece of evidence was the R1 test: at first it failed
+because the new function did not exist, not because a behaviour error was reproduced. A separate comparison on 16,800
+inputs, according to Claude's report, confirmed that the behaviour was preserved.
+
+I did not open every file myself, did not review all changes and did not run the commands. These checks were done
+by the assistants; my work mostly consisted of discussing their proposals. So the results cannot be presented as a fully
+independent check by me.
+
+After the dependency update the audit still exited with an error. This was the reason to keep R4 at 6 and to choose
+CONDITIONAL.
+
+AGENTS.md helped to set limits on changing dependencies. The next improvements I see are a clear README, automatic CI
+checks and tests for the App handlers. The main lesson for me: passing tests confirm specific properties, but they do not
+replace checking the risks and the quality of the evidence.
 
 ---
 
@@ -1069,7 +1096,7 @@ The exchanges below are with Claude. I also used Codex (model not displayed) to 
 | Output I used | The baseline copy of `week-11/app` (commit `b072291`), the repository map (§2.1), the real outputs of `npm ci`, test, lint, typecheck, build and audit (§2.2–2.3, `evidence/baseline_*`), the new `AGENTS.md` (§3) |
 | Problems I found in it | To let git remove its own lock files, it first asked for delete permission on my whole Desktop folder, wider than the repository; I asked what it wanted to delete before allowing it. It also proposed `booking.py` first, which was too small for this task |
 | Changes I made | Used Smart Campus instead of `booking.py`; allowed the permission only after the explanation |
-| How I verified it | Re-read `AGENTS.md`: every command in its Safe commands table exists in `package.json`; `check_sis.py` P1–P6 PASS; the baseline commit contains only the unchanged project and the SIS template |
+| How I verified it | Verified by Claude, not by me personally: it re-read `AGENTS.md`: every command in its Safe commands table exists in `package.json`; `check_sis.py` P1–P6 PASS; the baseline commit contains only the unchanged project and the SIS template |
 
 ### 11.2 Exchange 2
 
@@ -1081,7 +1108,7 @@ The exchanges below are with Claude. I also used Codex (model not displayed) to 
 | Output I used | 15 candidate findings; I investigated seven of them (§5.2) and built the register R1–R5 (§6) from those |
 | Problems I found in it | C2 was inaccurate: with an empty time the explanation validator fails on the time format first (`explain.ts` 108), not on the unknown reason code. C3 is not a visible defect (unsupported). The audit count alone is not runtime risk; runtime has 0 |
 | Changes I made | Corrected C2 in my label, labelled C3 unsupported, kept A1 plausible, scored the risks myself |
-| How I verified it | Opened every cited file and line; read the saved audit logs; `git status` before and after the review was empty, HEAD `71a7bc5` |
+| How I verified it | Verified by the assistants, not by me personally: Codex opened the cited files and lines; read the saved audit logs; `git status` before and after the review was empty, HEAD `71a7bc5` |
 
 ### 11.3 Exchange 3
 
@@ -1093,7 +1120,7 @@ The exchanges below are with Claude. I also used Codex (model not displayed) to 
 | Output I used | R1: `getBookingFindings()` in `booking.ts` and `booking.rules.test.ts`; R4: lockfile-only `npm audit fix` (option a) |
 | Problems I found in it | Its R1 test fails only because the new function did not exist, so it tests the new interface, not a reproduced defect. For R4 the full fix needs vitest 5 / vite 8 (ERESOLVE in a trial), and fewer vulnerabilities do not prove lower risk |
 | Changes I made | Described the R1 test honestly and kept the 16,800-input behaviour comparison as a separate check; rejected the vite/vitest major upgrade and `--force`; kept R4 at 6 |
-| How I verified it | R1 test failed before and passed after (`evidence/R1_*`); all 37 tests, lint, typecheck and build pass in a clean `npm ci` copy (`evidence/final_checks.txt`); audit before/after in `evidence/R4_*` |
+| How I verified it | According to Claude's runs (I did not run them myself): R1 test failed before and passed after (`evidence/R1_*`); all 37 tests, lint, typecheck and build pass in a clean `npm ci` copy (`evidence/final_checks.txt`); audit before/after in `evidence/R4_*` |
 
 ### 11.4 Checks I am keeping as FAIL or ERROR
 
@@ -1101,4 +1128,4 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| L7 | The checker looks for English words such as "do not modify" in the prompt. My prompt (§5.1) was written and sent in Russian and says "Работай только в режиме чтения: ничего не изменяй и не исправляй" ("work read-only: do not change or fix anything"). The prompt must be pasted exactly as sent, so I keep it unchanged. Every other part of L7 (how it could not modify files, the answer, 7 findings in 4 categories) is filled. |

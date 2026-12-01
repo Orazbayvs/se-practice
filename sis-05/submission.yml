@@ -15,7 +15,7 @@ assignment: "sis-05"            # do not edit
 student:
   name: "Koibagar Orazbay"       # as in the university register
   student_id: "24B032151"      # e.g. 00X000000
-  group:                        # your group code, as in the timetable
+  group: "[CSCI-2208] Software Engineering - Fall 2026"   # your group code, as in the timetable
   github: "Orazbayvs"           # username only, not a URL
 
 assistant:
