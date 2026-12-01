@@ -9,7 +9,7 @@ including anything an AI tool produced.
 | Claude (claude.ai desktop app, linked to my Mac) | Claude Opus 5.5 (`claude-opus-5-5`) | read-only risk review (Task 4) | none — "do not modify files"; `git status` empty before and after |
 | Claude (same) | Claude Opus 5.5 (`claude-opus-5-5`) | Tasks 1–2 and 6: copying the project, running the checks, repository map, `AGENTS.md`, readiness audit rows, a draft of AC1–AC5 and of the register's component/evidence/mitigation/owner/verification columns, §9.1 safeguards draft, putting my Russian decisions into English tables; it also ran the `git` commits on my machine under my git identity | `project/AGENTS.md`, `report.md`, `evidence/` |
 | Claude (same) | Claude Opus 5.5 (`claude-opus-5-5`) | Task 7: R1 and R4 patches, the R1 tests, the before/after runs | `project/src/booking.ts`, `project/src/booking.rules.test.ts`, `project/package-lock.json`, `evidence/R1_*`, `evidence/R4_*`, `evidence/final_checks.txt` |
-| Codex | not displayed | drafts of my weaknesses, finding labels, risk scores and decisions, which I reviewed and then sent to Claude | none directly; its drafts reached `report.md` through my messages to Claude |
+| Codex | not displayed | drafts of my weaknesses, finding labels, risk scores and decisions, which I reviewed and then sent to Claude | initial drafts reached `report.md` through my messages to Claude; later Codex directly corrected report authorship, historical references and verification notes, and repeated available checks |
 
 **The risk review ran in a mode where the assistant could not modify files, and `git status` showed
 no change afterwards:** yes — according to the assistant's log (git status empty before and after, HEAD unchanged); I did not re-check it personally
@@ -28,7 +28,7 @@ written by me:** no — the drafts were prepared with the help of Claude and Cod
 
 **Every output in report.md was pasted from a real run, unedited:** yes — according to the assistant's reports; I did not verify their origin or that they are unedited myself
 
-**No real credentials, confidential data or personal data are anywhere in `sis-05/`:** yes — according to the assistant's checks no secrets were found (I did not run a full check myself); my name and student ID are only in the fields the assignment requires
+**No real credentials, confidential data or personal data are anywhere in `sis-05/`:** no, literally: required name and student ID are personal data in the submission fields. No credentials or additional confidential data were reported by the assistant checks; I did not personally perform a complete scan.
 
 **Anything I accepted from the AI without fully understanding it:**
 <!-- Name the file and the part. An honest entry here costs far less than a blank one that turns out to be untrue. -->

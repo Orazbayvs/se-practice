@@ -1,7 +1,7 @@
 # SIS #05 — Report
 
 **Name:** Koibagar Orazbay
-**Group:**
+**Group:** [CSCI-2208] Software Engineering – Fall 2026
 **Date:** 2026-12-01
 
 Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
@@ -84,7 +84,7 @@ it) or `assumption` (not yet shown).
 | # | Weakness or missing check | Evidence | Kind |
 | --- | --- | --- | --- |
 | 1 | The booking rules are implemented twice: texts in `getUnavailabilityReasons`, the code in `availabilityReason` | `project/src/booking.ts` 17–61 and 79–107; `App.tsx` 80–82 takes the decision from one and the reasons from the other | fact |
-| 2 | After a change to only one of the two copies, the decision and its explanation can disagree | follows from row 1; no disagreeing input found today | assumption |
+| 2 | After a change to only one of the two copies, the decision and its explanation can disagree | follows from row 1; no disagreeing input found in the inspected examples | assumption |
 | 3 | The UI handlers in `App.tsx` (`handleCheck`, `handleExplain`, `handleReset`) have no automated tests | `ls project/src` shows only `booking.test.ts` and `explain.test.ts`; `vite.config.ts` has no `test` block; no DOM test library in `package.json` | fact |
 | 4 | A regression in those handlers may go unnoticed by the existing test suite | follows from row 3; not demonstrated | assumption |
 | 5 | The saved audit reports vulnerabilities in dev dependencies | `evidence/baseline_npm_audit.txt`: 24 (2 critical); `evidence/baseline_npm_audit_--omit=dev.txt`: 0 for runtime | fact |
@@ -121,7 +121,7 @@ Where each topic is in the file (the heading, or the line).
 | Topic | Where in the file |
 | --- | --- |
 | Purpose | `## Purpose` (lines 7–13) |
-| Architecture | `## Architecture` (table of files and responsibilities, lines 15–31) |
+| Architecture | `## Architecture` (table of files and responsibilities, lines 14–29) |
 | Setup | `## Setup` (Node version, `npm ci`, `npm run dev`) |
 | Safe commands | `## Safe commands` (table: `npm ci`, `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run dev`, `npm audit`, read-only git) |
 | Coding conventions | `## Coding conventions` |
@@ -139,7 +139,7 @@ Duplicated conditionals in `project/src/booking.ts`: the same booking rules (fin
 start after now, at most 120 minutes, blocked room, overlap) are written twice — once in `getUnavailabilityReasons`
 (lines 17–61, the reason texts) and once in `availabilityReason` (lines 79–107, the reason code that `canBook` uses).
 To change one rule, for example the 120-minute limit, a developer must edit both places in the same way; if only one is
-edited, the page can show a decision and reasons that contradict each other. No disagreement exists today.
+edited, the page can show a decision and reasons that contradict each other. No disagreement was found in the inspected examples or the recorded finite comparison grid; this is not a proof for every possible input.
 
 ### 4.2 The pattern I evaluated
 
@@ -377,10 +377,10 @@ propose the labels; I did not check each finding myself (see `AI_USAGE.md`).
 
 | # | Finding (short) | Category | What I opened or ran | Label | Evidence or why not |
 | --- | --- | --- | --- | --- | --- |
-| 1 | C1: booking rules duplicated in two functions | maintainability | opened `src/booking.ts` 17–61 and 79–107 | confirmed | the rules are written twice; I found no input where the results disagree today |
+| 1 | C1: booking rules duplicated in two functions | maintainability | opened `src/booking.ts` 17–61 and 79–107 | confirmed | the pre-R1 rules are written twice; no disagreement was found in the inspected examples. Historical lines refer to commit 71a7bc5, not the refactored file |
 | 2 | C2: Explain offered for a result without a reason code | correctness | read `src/App.tsx` 64–69, 96–103, 305 and `src/explain.ts` 108–116 | confirmed | the invalid-time branch builds a result with no `reasonCode` and Explain stays available. Correction to the review: with an empty time the validator first fails on the time format (line 108), so the user sees the format error, not the unknown-reason-code error |
 | 3 | C3: input change does not invalidate an in-flight explanation | correctness | read `src/App.tsx` 85–89, 158–161, 305 | unsupported | as a visible defect: a change of input resets `result`, which hides the explanation box; the next Check increments the request id and clears the explanation |
-| 4 | M1: no automated tests for the `App.tsx` handlers | maintainability | listed `src/`, read `vite.config.ts` and `package.json` | confirmed | the only tests are `booking.test.ts` and `explain.test.ts`; nothing tests `handleCheck`, `handleExplain`, `handleReset` |
+| 4 | M1: no automated tests for the `App.tsx` handlers | maintainability | listed `src/`, read `vite.config.ts` and `package.json` | confirmed | at review commit 71a7bc5 the tests were `booking.test.ts` and `explain.test.ts`; the later `booking.rules.test.ts` also tests only booking logic. Nothing tests `handleCheck`, `handleExplain`, `handleReset` |
 | 5 | D1: vulnerabilities in dev dependencies | dependency | read `evidence/baseline_npm_audit.txt` and `evidence/baseline_npm_audit_--omit=dev.txt` | confirmed | the saved baseline audit reports 24 vulnerabilities, the `--omit=dev` audit 0; exploitation was not tested |
 | 6 | A1: `.bolt/prompt` pulls against `AGENTS.md` | agent operations | read `.bolt/prompt` lines 1 and 3 | plausible | its instructions differ from the limits in `AGENTS.md`, but that Bolt reads it automatically and that an agent would break the limits is not shown |
 | 7 | A3: README gives no commands | agent operations | read `project/README.md` | confirmed | it has a title and an "Open in Bolt" link, no install, run or check commands |
@@ -443,7 +443,7 @@ Scores are for the version before the fixes.
 - Level 1 Baseline: 4 of 4 rows `yes` (100% ≥ 80%) → reached.
 - Level 2 Documented: 1 of 3 `yes` (33% < 80%) → not reached, so Level 3 (1 of 4 `yes`) cannot count either.
 - Missing for Level 2: **2a** — `project/README.md` needs install, run, test, lint and build commands that work as written; **2b** — a stranger must be able to set up from the README alone (Node version, `npm ci`, `npm run dev`).
-- Missing after that for Level 3: **3a** a CI workflow running `npm ci`, test, lint, typecheck, build on every push; **3b** readable error/log output (e.g. a logged fallback reason); **3c** secret scanning and `npm audit` in CI; **3d** branch protection on `main` requiring an approving review, not only a sentence in `AGENTS.md`.
+- Missing after that for Level 3: **3a** a CI workflow running `npm ci`, test, lint, typecheck, build on every push; **3b** readable error/log output (e.g. a logged fallback reason); **3c** secret scanning and `npm audit` in CI; Optional strengthening of **3d**: branch protection on `main` requiring an approving review. The assignment already accepts the documented AGENTS.md review gate for this row.
 
 ---
 
@@ -986,6 +986,14 @@ Tests and checks I did not run, and why:
 - Exploitation of the remaining critical/high advisories: not tested.
 - CI: none exists, so nothing ran on push; all checks were run by hand.
 
+Additional Codex verification (2026-12-01; performed by the assistant, not the student):
+`npm ci --ignore-scripts` in a separate copy, then `npm test` (37 passed), lint, typecheck and build all exited 0.
+Full unedited command output: `evidence/codex_reverification.txt`. The recorded comparison script was also re-run
+against commit `476377c`: all 16,800 grid inputs matched (`evidence/codex_behaviour_comparison.txt`).
+This finite check does not prove equivalence for all possible inputs. Structural inspection of R4 found no changed
+non-dev lockfile entries, no resolved URLs outside the npm registry, and no package.json change.
+These checks supplement the earlier logs and do not establish independent student review.
+
 ### 8.4 Updated scores and what remains
 
 | ID | L before | I before | Score before | L after | I after | Score after | Evidence |
@@ -1028,7 +1036,7 @@ and R5 were not mitigated.
      risk IDs. -->
 
 <!-- Write your justification below this line -->
-<!-- My decision and reasons, written by me in Russian and translated into English by Claude without changing the content. -->
+<!-- Disclosure: the release-decision draft was prepared by Codex in Russian and translated into English by Claude. It is AI-assisted, not independently written by the student. -->
 I accept this version only for a local teaching demonstration with fictional data. According to the final-check logs,
 37 tests, lint, typecheck and build passed. For R1, the single implementation of the rules lowered the likelihood that
 the decision and its explanations diverge; its residual score is 2. However, R4 remains a confirmed risk with a score of
@@ -1105,9 +1113,9 @@ The exchanges below are with Claude. I also used Codex (model not displayed) to 
 | Tool and date | 2026-12-01, Claude (claude.ai desktop app) |
 | Exact model | Claude Opus 5.5 (`claude-opus-5-5`) |
 | Prompt (summary) | My read-only risk-review prompt (§5.1): five categories, file and lines, facts apart from assumptions, no invented test results, no labels or scores |
-| Output I used | 15 candidate findings; I investigated seven of them (§5.2) and built the register R1–R5 (§6) from those |
+| Output I used | 15 candidate findings; Codex checked seven of them (§5.2) and drafted the register R1–R5 (§6) from those |
 | Problems I found in it | C2 was inaccurate: with an empty time the explanation validator fails on the time format first (`explain.ts` 108), not on the unknown reason code. C3 is not a visible defect (unsupported). The audit count alone is not runtime risk; runtime has 0 |
-| Changes I made | Corrected C2 in my label, labelled C3 unsupported, kept A1 plausible, scored the risks myself |
+| Changes I made | Used Codex-assisted corrections to C2, the unsupported label for C3, the plausible label for A1, and the proposed risk scores; these were not independent student checks |
 | How I verified it | Verified by the assistants, not by me personally: Codex opened the cited files and lines; read the saved audit logs; `git status` before and after the review was empty, HEAD `71a7bc5` |
 
 ### 11.3 Exchange 3
