@@ -158,17 +158,147 @@ The real output of the same checks, run after the decision:
 How you made sure the assistant could not modify files, and what it was given:
 
 <!-- Write below this line -->
+The prompt forbade any change, and the assistant was limited to read-only commands (`cat`, `grep`, `ls`) on
+`sis-05/project/` and the logs in `sis-05/evidence/`; it ran no tests, installs or builds for the review. It
+recorded `git status` before and after: both empty, HEAD `71a7bc5` unchanged. It was given the whole
+`project/` folder (including the improved `AGENTS.md`) and the baseline logs. Claude Opus 5.5, 2026-12-01.
 
 What you sent, exactly:
 
 ```text
-(paste here)
+Проведи ревью рисков проекта `sis-05/project`. Работай только в режиме чтения: ничего не изменяй и не исправляй.
+Найди потенциальные проблемы по категориям correctness, maintainability, security, dependency и agent operations. Для каждой находки укажи файл и номера строк, объясни проблему, возможные последствия и способ проверки. Отделяй подтверждённые факты от предположений.
+Не выдумывай результаты тестов и команд. Если используешь существующие результаты из `evidence/`, укажи источник. Не считай количество уязвимостей само по себе доказательством риска для runtime — учитывай, где используются зависимости.
+Пока не присваивай находкам статусы confirmed / plausible / unsupported, оценки L×I и не выбирай топ-2: это я сделаю после проверки.
 ```
 
 The answer, pasted unedited:
 
 ```text
-(paste here)
+READ-ONLY RISK REVIEW — sis-05/project (Claude Opus 5.5, 2026-12-01)
+
+Scope and method: I only read files (cat, grep, ls) and existing logs in sis-05/evidence/.
+I ran no tests, builds or installs for this review. git status before and after: clean,
+HEAD 71a7bc5. "Fact" = I saw it in the file/log; "Assumption" = my inference, not yet shown.
+
+── CORRECTNESS ─────────────────────────────────────────────────────────────
+
+C1. Two independent copies of the booking rules can drift apart
+  Where: src/booking.ts 17–61 (getUnavailabilityReasons, texts) and 79–107
+         (availabilityReason, code); canBook 110–112 uses only the second.
+  Fact: every rule (finite, 0–1440, start<end, start>now, ≤120, blocked, overlap) is
+        written twice with different structure. App.tsx 80–82 shows the decision from
+        canBook but the reasons from getBookingReasons.
+  Assumption: I found no input today where they disagree, but a future edit to one copy
+        (e.g. the 120-minute limit) would show "Unavailable" with an empty or wrong reason
+        list, or the opposite.
+  How to check: a test that, over a grid of start/end/now/blocked/bookings, asserts
+        canBook(x) === (getBookingReasons(x).length === 0). Only 2 tests touch
+        getBookingReasons today (booking.test.ts 139–148).
+
+C2. "Explain availability" is offered for a result that has no reason code
+  Where: src/App.tsx 64–69 (invalid HH:MM → result without reasonCode), 305 (explain box
+         shown for any result), 96–103 (reasonCode: undefined passed on),
+         src/explain.ts 114–116 (rejects an unknown code).
+  Fact (from reading): if a time field is cleared, the page shows "Unavailable — Please
+        enter valid times" and still offers Explain; clicking it can only produce
+        "Could not explain this request: The reason code is not one of the six known codes."
+  Assumption: not reproduced in a browser; an empty <input type="time"> gives "".
+  Consequence: confusing UI message; the invalid-format path has no reason code at all,
+        although REASON_CODES contains 'invalid_time'.
+  How to check: open the app, clear Start time, Check, Explain. Or move the handleCheck
+        logic into a pure function and unit-test it with start = "".
+
+C3. Changing an input does not invalidate an in-flight explanation (possible stale state)
+  Where: src/App.tsx 158–161, 184–187, 206–209, 222–225 (onChange: result=null but
+         explainRequestId is not incremented, explanation not cleared).
+  Assumption: likely NOT user-visible, because the explanation box is gated on
+        `submitted && result` (305) and the next Check increments the id (85) and clears
+        the explanation (86). Please verify before treating it as a risk.
+  How to check: read 85–89 and 305 together, or a component test with a slow adapter.
+
+C4. Render-time mutation of a memoized array
+  Where: src/App.tsx 396–397 `roomBookings.sort(...)` inside JSX; roomBookings is a
+         useMemo value (54–57).
+  Fact: Array.prototype.sort mutates in place. Assumption: the array is a filter() copy,
+        so sampleBookings is not changed and AC "no change to booking data" still holds;
+        the effect is only that the order passed to the checker changes after render.
+  How to check: test or read; low impact.
+
+── MAINTAINABILITY ─────────────────────────────────────────────────────────
+
+M1. App.tsx mixes UI and business logic and has no tests
+  Where: src/App.tsx (425 lines): input parsing and decision assembly 59–89, stale-request
+         guard 92–117, rendering 119–422.
+  Fact: no App test file in src/; vite.config.ts has no `test` block; package.json has no
+        DOM test library (no @testing-library, jsdom, happy-dom). The V1 stale-request guard
+        (46–47, 106) is therefore untested.
+  Consequence: regressions in handleCheck/handleExplain pass `npm test` unnoticed.
+
+M2. Existing test names reuse the IDs this SIS will use for new risks
+  Where: src/booking.test.ts 126 ("R1 AC1 …") and 139 ("R2 AC1 …") — from earlier weeks.
+  Fact: new tests must start with the new risk IDs (README §11). Two different "R1"s in one
+        file will confuse a reader or grader. How to check: grep "test('R" src/.
+
+M3. Two different time-format validators
+  Where: src/lib/availability.ts 2 and 7 (accepts 00:00–24:00 via its own logic) vs
+         src/explain.ts 74 (TIME_PATTERN).
+  Assumption: they agree today for HH:MM; a change in one is not reflected in the other.
+
+── SECURITY ────────────────────────────────────────────────────────────────
+
+S1. Development server exposed by a vulnerable esbuild (dev only)
+  Where: package-lock.json (esbuild ≤0.24.2 via vite 5.4.x); evidence/baseline_npm_audit.txt
+         lists GHSA-67mh-4wv8-2f99 "any website can send requests to the development server
+         and read the response".
+  Fact: listed by npm audit. Assumption: affects only `npm run dev` on the developer's
+        machine, not the built site (evidence/baseline_npm_audit_--omit=dev.txt: 0 vulns).
+
+S2. No obvious code-level injection surface today
+  Fact: grep found no dangerouslySetInnerHTML, innerHTML, eval or fetch in src/; React
+        escapes text; no secrets matched (grep for key/token/password, only AGENTS.md rules).
+  Assumption: src/explain.ts 64–70 (SYSTEM_INSTRUCTION) and roomLabel would become a
+        prompt-injection surface only if a real model adapter is added; roomLabel comes from
+        sampleData.ts, not from the user, today.
+
+── DEPENDENCY ──────────────────────────────────────────────────────────────
+
+D1. Known vulnerabilities in dev dependencies, including test tooling
+  Source: evidence/baseline_npm_audit.txt — 24 (2 low, 7 moderate, 13 high, 2 critical);
+        critical: tinypool (via vitest 2.1.9), "fix" requires vitest@5 (breaking).
+        evidence/baseline_npm_audit_--omit=dev.txt — 0 for runtime deps.
+  Fact: the shipped bundle (react, react-dom, lucide-react) has no reported vulnerability.
+  Assumption: real exposure is the developer/CI machine running tests and the dev server,
+        not end users. The count alone is not the risk.
+  How to check: npm ls tinypool esbuild; npm audit --omit=dev.
+
+D2. Fixing D1 is itself risky
+  Fact: audit suggests `npm audit fix --force` → vitest 5 (major). Assumption: may break
+        the vitest 2 API or config. Any dependency change needs review (AGENTS.md).
+
+D3. Outdated browser data
+  Fact: evidence/baseline_npm_run_build.txt: "caniuse-lite is outdated". Low impact.
+
+── AGENT OPERATIONS ────────────────────────────────────────────────────────
+
+A1. A second instruction file that pulls the other way
+  Where: .bolt/prompt 1 ("…fully featured and worthy for production"), 3 (packages may be
+        installed "unless absolutely necessary").
+  Fact: AGENTS.md forbids unreviewed dependency changes and production deploys.
+  Assumption: Bolt reads .bolt/prompt automatically and may not read AGENTS.md, so an
+        agent in Bolt could add packages or aim for deployment.
+
+A2. The review gate exists only as text
+  Fact: AGENTS.md "Forbidden actions" says do not merge / do not commit to main, but there
+        is no CI (.github/ absent) and nothing in the repo enforces review.
+  Assumption: branch protection on GitHub is unknown — check the repo settings.
+
+A3. README gives an agent or a stranger nothing to run
+  Fact: project/README.md is 3 lines (title and an "Open in Bolt" link); no install, run
+        or test command. Setup lives only in AGENTS.md.
+
+Not checked by me: the app in a browser, mobile layout, GitHub branch protection, any test
+re-run (none was run for this review).
 ```
 
 ### 5.2 The findings, investigated
@@ -218,26 +348,29 @@ Two confirmed risks, highest score first, each with the evidence that justifies 
 
 | Row | What | yes / no | Evidence |
 | --- | --- | --- | --- |
-| 1a | Tests, one command | | |
-| 1b | Lint or type check | | |
-| 1c | Build or run from a clean copy | | |
-| 1d | Pinned dependencies | | |
-| 2a | README accurate | | |
-| 2b | Reproducible setup | | |
-| 2c | `AGENTS.md` with safe commands and forbidden actions | | |
-| 3a | CI | | |
-| 3b | Logging an agent can read | | |
-| 3c | Security safeguards | | |
-| 3d | Review gate before merge | | |
+| 1a | Tests, one command | yes | `npm test` (Vitest) runs 35 tests in 2 files with one command: `evidence/baseline_npm_test.txt` |
+| 1b | Lint or type check | yes | `npm run lint` (ESLint 9, `eslint.config.js`) and `npm run typecheck` (`tsc --noEmit`), both exit 0: `evidence/baseline_npm_run_lint.txt`, `evidence/baseline_npm_run_typecheck.txt` |
+| 1c | Build or run from a clean copy | yes | `npm ci` then `npm run build` in a fresh copy of `project/` with no `node_modules`: built 1572 modules, exit 0: `evidence/baseline_npm_run_build.txt` |
+| 1d | Pinned dependencies | yes | `project/package-lock.json` (lockfileVersion 3) pins every version; `npm ci` installs exactly those |
+| 2a | README accurate | no | `project/README.md` is 3 lines: a title and an "Open in Bolt" link; it has no command to check |
+| 2b | Reproducible setup | no | the README alone gives no install, run or test step; setup is only in `AGENTS.md` |
+| 2c | `AGENTS.md` with safe commands and forbidden actions | yes | `project/AGENTS.md`: `## Safe commands` (8 commands, all in `package.json`) and `## Forbidden actions` (the four actions) |
+| 3a | CI | no | no `.github/workflows/` or any other CI configuration in the repository |
+| 3b | Logging an agent can read | no | no logging in `src/`; failures only appear as UI text (`App.tsx` 64–69, 342–344) and the fallback reason in `explain.ts` 247–254; nothing an agent can read from a run except test output |
+| 3c | Security safeguards | no | input validation exists (`explain.ts` 89–131, `lib/availability.ts` 1–9), but no secret scanning and no dependency audit in any workflow; `npm audit` reports 24 dev vulnerabilities: `evidence/baseline_npm_audit.txt` |
+| 3d | Review gate before merge | yes | `project/AGENTS.md` `## Forbidden actions`: "Do not merge, and do not commit to `main` … a human reviews and approves every merge" (text only; no branch protection verified) |
 
 ### 7.2 The level and the missing evidence
 
-**Level:** (0, 1, 2 or 3 — by the 80% rule)
+**Level:** 1
 
 **Missing evidence for the next level:**
 
 <!-- Name the rows and what would have to exist. -->
--
+- Level 1 Baseline: 4 of 4 rows `yes` (100% ≥ 80%) → reached.
+- Level 2 Documented: 1 of 3 `yes` (33% < 80%) → not reached, so Level 3 (1 of 4 `yes`) cannot count either.
+- Missing for Level 2: **2a** — `project/README.md` needs install, run, test, lint and build commands that work as written; **2b** — a stranger must be able to set up from the README alone (Node version, `npm ci`, `npm run dev`).
+- Missing after that for Level 3: **3a** a CI workflow running `npm ci`, test, lint, typecheck, build on every push; **3b** readable error/log output (e.g. a logged fallback reason); **3c** secret scanning and `npm audit` in CI; **3d** branch protection on `main` requiring an approving review, not only a sentence in `AGENTS.md`.
 
 ---
 
