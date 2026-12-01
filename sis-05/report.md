@@ -83,9 +83,12 @@ it) or `assumption` (not yet shown).
 
 | # | Weakness or missing check | Evidence | Kind |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
+| 1 | The booking rules are implemented twice: texts in `getUnavailabilityReasons`, the code in `availabilityReason` | `project/src/booking.ts` 17–61 and 79–107; `App.tsx` 80–82 takes the decision from one and the reasons from the other | fact |
+| 2 | After a change to only one of the two copies, the decision and its explanation can disagree | follows from row 1; no disagreeing input found today | assumption |
+| 3 | The UI handlers in `App.tsx` (`handleCheck`, `handleExplain`, `handleReset`) have no automated tests | `ls project/src` shows only `booking.test.ts` and `explain.test.ts`; `vite.config.ts` has no `test` block; no DOM test library in `package.json` | fact |
+| 4 | A regression in those handlers may go unnoticed by the existing test suite | follows from row 3; not demonstrated | assumption |
+| 5 | The saved audit reports vulnerabilities in dev dependencies | `evidence/baseline_npm_audit.txt`: 24 (2 critical); `evidence/baseline_npm_audit_--omit=dev.txt`: 0 for runtime | fact |
+| 6 | If their exploitation conditions are met, they could affect the developer machine or CI | follows from row 5; exploitation not tested | assumption |
 
 ### 2.5 Acceptance criteria
 
@@ -93,9 +96,11 @@ Three to five things that must still be true after every change, and how you che
 
 | ID | Must remain true | How I check it (a test, a command, a step) |
 | --- | --- | --- |
-| AC1 | | |
-| AC2 | | |
-| AC3 | | |
+| AC1 | A request that is not a valid future interval is unavailable: start ≥ end, outside 00:00–24:00, non-finite, or starting at or before the current time | `npm test`: `booking.test.ts` T02–T05, X1 and the non-finite test |
+| AC2 | The maximum length is 120 minutes: exactly 120 is available, 121 is not | `npm test`: `booking.test.ts` T06, T07 |
+| AC3 | A blocked room and a real overlap make a request unavailable; intervals that only touch an existing booking stay available | `npm test`: `booking.test.ts` T01, T08–T14, BUG-A |
+| AC4 | A check never changes the booking data, and the explanation never changes the decision (`isAvailable`, `reasonCode`) | `npm test`: the AC5 and BUG-B tests in `booking.test.ts`; `explain.test.ts` |
+| AC5 | The project stays green: tests, lint, type check and production build all succeed | `npm test && npm run lint && npm run typecheck && npm run build`, every exit code 0 |
 
 ---
 
@@ -130,23 +135,84 @@ Where each topic is in the file (the heading, or the line).
 ### 4.1 The maintainability problem
 
 <!-- One problem: the file and lines, and why it makes the code harder to change. Write below this line -->
+Duplicated conditionals in `project/src/booking.ts`: the same booking rules (finite times, 00:00–24:00, start before end,
+start after now, at most 120 minutes, blocked room, overlap) are written twice — once in `getUnavailabilityReasons`
+(lines 17–61, the reason texts) and once in `availabilityReason` (lines 79–107, the reason code that `canBook` uses).
+To change one rule, for example the 120-minute limit, a developer must edit both places in the same way; if only one is
+edited, the page can show a decision and reasons that contradict each other. No disagreement exists today.
 
 ### 4.2 The pattern I evaluated
 
 <!-- Strategy, Adapter, or another you can name; what it would change for this problem. Write below this line -->
+Strategy: each booking rule (or the whole booking policy) as an interchangeable object behind one interface, with a
+runner that applies them. This would remove the duplication, but the project has exactly one booking policy and nothing
+chooses between policies at run time, so the interface, the rule objects and the runner would be extra structure
+without a second implementation to justify them.
 
 ### 4.3 My decision, before and after
 
-**Decision:** applied / not warranted
+**Decision:** not warranted
 
 <!-- Why, and the structure before and after (functions, modules, or a diagram in a code block). Write below this line -->
+Strategy is not warranted: there is one booking policy, so interchangeable strategies would only add structure. The
+problem is better solved by a small extraction of one shared rule-evaluation function that produces both the code of the
+first reason and the full list of reason texts, keeping the current priorities. That extraction is not a pattern; I do it
+as the mitigation of R1 (§8.1), not in this step, so this commit changes no code.
+
+```text
+Before (and at this decision):           After R1 (§8.1), for comparison:
+booking.ts                               booking.ts
+  getUnavailabilityReasons()  rules #1     getBookingFindings()  the only rule list -> [{code, message}]
+  availabilityReason()        rules #2     availabilityReason()  = first finding's code, or 'available'
+  canBook()      -> availabilityReason     canBook()             -> availabilityReason
+  getBookingReasons() -> rules #1          getBookingReasons()   = findings' messages
+```
 
 ### 4.4 The acceptance criteria still hold
 
 The real output of the same checks, run after the decision:
 
 ```text
-(paste here)
+$ npm test && npm run lint && npm run typecheck && npm run build
+
+> vite-react-typescript-starter@0.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 .../project
+
+ ✓ src/booking.test.ts (21 tests) 2ms
+ ✓ src/explain.test.ts (14 tests) 55ms
+
+ Test Files  2 passed (2)
+      Tests  35 passed (35)
+   Start at  11:02:21
+   Duration  199ms (transform 48ms, setup 0ms, collect 66ms, tests 58ms, environment 0ms, prepare 84ms)
+
+
+> vite-react-typescript-starter@0.0.0 lint
+> eslint .
+
+
+> vite-react-typescript-starter@0.0.0 typecheck
+> tsc --noEmit -p tsconfig.app.json
+
+
+> vite-react-typescript-starter@0.0.0 build
+> vite build
+
+vite v5.4.8 building for production...
+transforming...
+Browserslist: caniuse-lite is outdated. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✓ 1572 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.71 kB │ gzip:  0.39 kB
+dist/assets/index-M0WXTVkJ.css   14.21 kB │ gzip:  3.41 kB
+dist/assets/index-cXFD_6On.js   162.45 kB │ gzip: 51.70 kB
+✓ built in 693ms
 ```
 
 ---
@@ -308,11 +374,13 @@ At least **five**, across at least **three** categories: `correctness`, `maintai
 
 | # | Finding (short) | Category | What I opened or ran | Label | Evidence or why not |
 | --- | --- | --- | --- | --- | --- |
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
-| 4 | | | | | |
-| 5 | | | | | |
+| 1 | C1: booking rules duplicated in two functions | maintainability | opened `src/booking.ts` 17–61 and 79–107 | confirmed | the rules are written twice; I found no input where the results disagree today |
+| 2 | C2: Explain offered for a result without a reason code | correctness | read `src/App.tsx` 64–69, 96–103, 305 and `src/explain.ts` 108–116 | confirmed | the invalid-time branch builds a result with no `reasonCode` and Explain stays available. Correction to the review: with an empty time the validator first fails on the time format (line 108), so the user sees the format error, not the unknown-reason-code error |
+| 3 | C3: input change does not invalidate an in-flight explanation | correctness | read `src/App.tsx` 85–89, 158–161, 305 | unsupported | as a visible defect: a change of input resets `result`, which hides the explanation box; the next Check increments the request id and clears the explanation |
+| 4 | M1: no automated tests for the `App.tsx` handlers | maintainability | listed `src/`, read `vite.config.ts` and `package.json` | confirmed | the only tests are `booking.test.ts` and `explain.test.ts`; nothing tests `handleCheck`, `handleExplain`, `handleReset` |
+| 5 | D1: vulnerabilities in dev dependencies | dependency | read `evidence/baseline_npm_audit.txt` and `evidence/baseline_npm_audit_--omit=dev.txt` | confirmed | the saved baseline audit reports 24 vulnerabilities, the `--omit=dev` audit 0; exploitation was not tested |
+| 6 | A1: `.bolt/prompt` pulls against `AGENTS.md` | agent operations | read `.bolt/prompt` lines 1 and 3 | plausible | its instructions differ from the limits in `AGENTS.md`, but that Bolt reads it automatically and that an agent would break the limits is not shown |
+| 7 | A3: README gives no commands | agent operations | read `project/README.md` | confirmed | it has a title and an "Open in Bolt" link, no install, run or check commands |
 
 ---
 
@@ -325,18 +393,20 @@ At least five risks, at least two `confirmed`. **Component:** a path in `project
 
 | ID | Category | Cause → event → consequence | Component | Evidence | Status | L | I | Score | Mitigation | Owner | Verification plan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| R1 | | | | | | | | | | | |
-| R2 | | | | | | | | | | | |
-| R3 | | | | | | | | | | | |
-| R4 | | | | | | | | | | | |
-| R5 | | | | | | | | | | | |
+| R1 | maintainability | Rules duplicated in two functions → only one copy is changed → the decision and its explanation contradict each other | `project/src/booking.ts` 17–61, 79–107 | finding 1 (§5.2): the duplication, opened in the file | confirmed | 2 | 2 | 4 | Extract one rule-evaluation function that gives both the code and the texts | me | A test that requires code and texts from one source fails first, then passes; all old tests still pass |
+| R2 | correctness | Explain is offered for invalid input → the request is rejected by the input validator → an extra, confusing error | `project/src/App.tsx` 64–69, 305; `project/src/explain.ts` 108–116 | finding 2 (§5.2), confirmed by reading the code | confirmed | 3 | 1 | 3 | Give the invalid-format result the `invalid_time` code, or hide Explain for it | me | Unit test on the check logic with an empty time; manual check in `npm run dev` |
+| R3 | correctness | No tests for the App handlers → a state-handling bug passes the checks → the page behaves wrongly | `missing: component tests for project/src/App.tsx handlers` | finding 4 (§5.2): coverage gap | confirmed | 2 | 2 | 4 | Add a DOM test setup (reviewed dependency) or move handler logic into tested pure functions | me | New tests fail when a handler is broken on purpose |
+| R4 | dependency | Vulnerable dev dependencies → exploitation under suitable conditions → damage to the developer or CI environment | `project/package-lock.json` (vitest 2.1.9 → tinypool 1.1.1; vite 5.4.8 → esbuild 0.21.5) | finding 5 (§5.2): `evidence/baseline_npm_audit.txt` 24 vulnerabilities, 2 critical; runtime 0 | confirmed | 2 | 3 | 6 | Propose a dependency update as a separate diff for review first | me | `npm audit` before/after; all checks still pass |
+| R5 | agent operations | README without commands → a developer or agent guesses the order of steps → install and check errors | `project/README.md` | finding 7 (§5.2) | confirmed | 2 | 1 | 2 | Add setup and check commands to the README | me | Follow the README alone in a clean copy |
 
 ### 6.2 The top two for action
 
 Two confirmed risks, highest score first, each with the evidence that justifies its score.
 
-1. **R?** —
-2. **R?** —
+Scores are for the version before the fixes.
+
+1. **R4** — score 6, the highest in the register: the saved baseline audit (`evidence/baseline_npm_audit.txt`) reports 24 dev-dependency vulnerabilities, 2 of them critical, while runtime has 0, so the impact is on the developer/CI environment (I = 3) and exploitation needs suitable conditions (L = 2). A dependency update must first be proposed as a separate diff for review.
+2. **R1** — score 4. R1 and R3 have the same score; I choose R1 because the duplication is local (one file) and directly affects the consistency between the decision and its explanations.
 
 ---
 
