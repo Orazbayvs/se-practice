@@ -213,7 +213,7 @@ phone width: the layout uses Tailwind's responsive grid (`sm:grid-cols-2`, `lg:g
 | Builder | Google Sheets (a spreadsheet with formulas as the low-code build; README §11 FAQ allows it) |
 | Plan (must be a free one: say so) | free personal Google account, no paid plan, no Workspace subscription |
 | Built-in AI used (`no`, or `yes` and for what) | no — the Gemini offer in Sheets was not used. The formulas were proposed by an external assistant, Claude (Claude Opus 5.5), and typed and tested by me (disclosed in `AI_USAGE.md`) |
-| Export (what is in `lowcode/`) | `lowcode/formulas.md`: both sheets cell by cell with every formula; `lowcode/Week12_Smart_Campus.xlsx`: the File → Download → .xlsx export |
+| Export (what is in `lowcode/`) | `lowcode/formulas.md`: both sheets cell by cell with every formula; `lowcode/Week12 Smart Campus.xlsx`: the File → Download → .xlsx export, taken with the T7 inputs (13:00, 60 min) in the sheet; formulas and bookings are the same as in the final sheet. In the .xlsx the `message` formula (B9) is wrapped by Google as `__xludf.DUMMYFUNCTION(...)` with only its last value, so it does not recalculate in Excel |
 
 ### 5.2 The configuration
 
@@ -277,7 +277,7 @@ Whole minutes, timed as you went.
 | Debugging | 0 | 2 |
 | Testing | 21 | 7 |
 
-How the minutes were obtained: code-based — not timed with a clock, but read from timestamps: setup 14:15 (Part 0 started) → 14:22:47 (baseline commit); implementation 14:26:36 (contract commit, prompt sent) → before 14:33:06 (first screenshot of the new page); testing 14:38:37 (code-build commit) → 14:59 (my T1–T8 results sent); no fixes were needed, so debugging 0. Low-code — setup timed with the clock, 15:02–15:17; implementation, debugging (a `#ERROR!` after I typed into B9 over the old formula) and testing are my estimates, together 18 minutes of the 21 between 15:17 and the last screenshot at 15:38.
+How the minutes were obtained: code-based — not timed with a clock, but read from timestamps: setup 14:15 (Part 0 started) → 14:22:47 (baseline commit); implementation 14:26:36 (contract commit, prompt sent) → before 14:33:06 (first screenshot of the new page); testing 14:38:37 (code-build commit) → 14:59 (my T1–T8 results sent); no fixes were needed, so debugging 0. Low-code — setup timed with the clock, 15:02–15:17; implementation, debugging (a `#ERROR!` after I typed into B9 over the old formula) and testing are my estimates, together 18 minutes of the 21 between 15:17 and the last screenshot at 15:38. My own estimate of the active time on the code build is lower than the timestamps: about 8 minutes of waiting and checking after the prompt, and about 8 minutes of testing; the timestamps also include reading the answer and deciding the files.
 
 ### 7.2 Results
 
@@ -300,8 +300,10 @@ How the minutes were obtained: code-based — not timed with a clock, but read f
 
 | Statement | Kind |
 | --- | --- |
-| | |
-| | |
+| Setup took 15 minutes for Google Sheets (timed 15:02–15:17) against 8 minutes for the code build (14:15 → baseline commit 14:22:47). | measured |
+| Both builds passed 8/8 of T1–T8 with 0 unresolved defects (§6, §7.2). | measured |
+| The Sheets export does not keep the `message` formula working: in the .xlsx it is `__xludf.DUMMYFUNCTION(...)` with a frozen value. | measured |
+| At first glance it felt quicker to click together formulas in a spreadsheet, yet once I had to keep all the rule branches and edge cases straight, the code setup felt cleaner to reason about. | impression |
 
 ---
 
@@ -311,14 +313,14 @@ How the minutes were obtained: code-based — not timed with a clock, but read f
 
 | Area | What I inspected or tried | Code-based | Low-code | Evidence |
 | --- | --- | --- | --- | --- |
-| Input validation and output handling | | | | |
-| Permissions and public sharing | | | | |
-| Secrets | | | | |
-| Connector access | | | | |
-| Dependency and platform updates (SCA) | | | | |
-| Safe manual runtime checks (DAST) | | | | |
+| Input validation and output handling | typed `abc`, `-5` and `<img src=x onerror=alert(1)>` as the duration on both builds; searched `app/src` for `innerHTML`, `dangerouslySetInnerHTML`, `eval` | ok | ok | code: `abc` and the payload are not accepted by `type=number`, the browser blocks the submit with "Enter a number" and no result is shown; `-5` → Unavailable · `invalid_time` · "Enter a duration from 1 to 120 minutes."; the message is React text, `grep` finds no `innerHTML`/`eval` in `app/src`; unit tests cover "abc", "-5", "1.5" and the payload (`contract.test.ts`). Sheets: all three give `C3 = -1`, `invalid_time` and the same message; the payload is shown as plain text |
+| Permissions and public sharing | who can open the builds: Share → General access in Sheets; where the code build runs | ok | ok | code: runs only on my machine with `npm run dev` (localhost), not deployed or published. Sheets: General access is "Restricted" (owner only); I did not change it |
+| Secrets | searched `app/src` for key/token/password strings; looked at both sheets and the screenshots | ok | ok | no key-like string in `app/src` (`grep -rniE "api[_-]?key|secret|token|password"` finds nothing); no `.env`; the sheets hold only fictional room and booking data; no secret in any screenshot |
+| Connector access | which data sources each build connects to, and with whose rights | n/a | ok | code: n/a — no backend, no API, no data source; the bookings are a constant in `app/src/contract/data.ts`. Sheets: no connected data source or add-on; the file lives in my own Drive and only my account can open it |
+| Dependency and platform updates (SCA) | `npm audit --omit=dev` and `npm audit` on the code build; who patches Google Sheets | issue | n/a | code: runtime 0 vulnerabilities, but the dev tooling has 24 (2 low, 7 moderate, 12 high, 3 critical; `evidence/code_npm_audit.txt`), the same lockfile as Week 11. Sheets: n/a — there are no dependencies I control; Google patches the platform, and I cannot audit it |
+| Safe manual runtime checks (DAST) | the hostile inputs above typed into my own running builds in my own browser and my own sheet | ok | ok | no `alert` appeared on either build; nothing outside my own builds was scanned or tested |
 
-**Only my own builds and my own account were tested:** yes / no
+**Only my own builds and my own account were tested:** yes
 
 ---
 
@@ -331,12 +333,12 @@ implementation + debugging from §7.1, in minutes.
 
 | Criterion | Code-based | Low-code | Evidence |
 | --- | --- | --- | --- |
-| Functional tests | | | |
-| Build and repair time | | | |
-| Customization | | | |
-| Security controls | | | |
-| Versioning / portability | | | |
-| Ongoing cost | | | |
+| Functional tests | 8/8 | 8/8 | §6: every T1–T8 observed on the page and in the sheet, all PASS; the code build also has 23 automated contract tests, 58/58 in Vitest |
+| Build and repair time | 7 min | 11 min | §7.1: implementation + debugging = 7 + 0 (code, from timestamps) and 9 + 2 (Sheets, my estimates); setup was 8 vs 15 min |
+| Customization | any UI, rule and message: source in `app/src/contract/`; layout tested at desktop and 390 px width | limited to cells, checkboxes and formulas; one message per code, no form or button, no responsive layout of its own | §4.1, §4.5, `evidence/code-*.png`; §5.3 rows 2 and 4, `evidence/lowcode-*.png` |
+| Security controls | input checked in `validation.ts` and by `type=number`, text output, local only; dev dependencies 24 vulns (3 critical) | invalid input → `invalid_time`, plain-text cells, Restricted sharing; anyone with edit rights could overwrite formulas or bookings; platform not auditable by me | §8: code 4 ok, 1 issue, 1 n/a; Sheets 5 ok, 1 n/a; `evidence/code_npm_audit.txt` |
+| Versioning / portability | git commits on `week-12` (`9372df7` → `2a3f9fd`), reviewable diffs; plain TypeScript runs anywhere with Node | Google's version history only, no diff review; the .xlsx export loses the `message` formula (`__xludf.DUMMYFUNCTION`) | §7.3; `lowcode/Week12 Smart Campus.xlsx`, `lowcode/formulas.md` |
+| Ongoing cost | 0: open-source stack, runs locally; hosting would be a new cost | 0: free Google account; tied to Google's free plan and its terms | §1, §5.1: no paid plan on either side |
 
 ### 9.2 The comparison prompt and the answer
 
