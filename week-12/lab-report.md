@@ -212,7 +212,7 @@ phone width: the layout uses Tailwind's responsive grid (`sm:grid-cols-2`, `lg:g
 | --- | --- |
 | Builder | Google Sheets (a spreadsheet with formulas as the low-code build; README §11 FAQ allows it) |
 | Plan (must be a free one: say so) | free personal Google account, no paid plan, no Workspace subscription |
-| Built-in AI used (`no`, or `yes` and for what) | no — the Gemini offer in Sheets was not used. The formulas were proposed by an external assistant, Claude (Claude Opus 5.5), and typed and tested by me (disclosed in `AI_USAGE.md`) |
+| Built-in AI used (`no`, or `yes` and for what) | no — Gemini was not used to build the sheet. The formulas were proposed by an external assistant, Claude (Claude Opus 5.5), and typed and tested by me. Separately, outside the build, Gemini drafted one claim label in §9.3, which I then checked myself (all disclosed in `AI_USAGE.md`) |
 | Export (what is in `lowcode/`) | `lowcode/formulas.md`: both sheets cell by cell with every formula; `lowcode/Week12 Smart Campus.xlsx`: the File → Download → .xlsx export, taken with the T7 inputs (13:00, 60 min) in the sheet; formulas and bookings are the same as in the final sheet. In the .xlsx the `message` formula (B9) is wrapped by Google as `__xludf.DUMMYFUNCTION(...)` with only its last value, so it does not recalculate in Excel |
 
 ### 5.2 The configuration
@@ -345,13 +345,71 @@ implementation + debugging from §7.1, in minutes.
 What you sent, exactly (the deck's prompt, then what you attached or pasted):
 
 ```text
-(paste here)
+Attached: week-12/README.md §3 (the contract) and week-12/lab-report.md §6 (T1–T8 on both builds), §7 (minutes, results, versioning) and §8 (the security checklist).
+
+Compare these code-based and low-code implementations against the same requirements and test evidence. Assess correctness, maintainability, portability, cost, and security. Identify unsupported assumptions. For each risk, provide the observable evidence needed to verify it. Do not treat a platform as secure merely because it is low-code.
 ```
 
 The answer, unedited:
 
 ```text
-(paste here)
+Comparison of the two builds against README §3 and the evidence in lab-report.md §6–§8.
+
+1. Correctness
+Both builds report 8/8 PASS on T1–T8 with identical reason codes and messages (§6). That shows
+both implement the six rules for these eight inputs; it does not show they agree everywhere.
+The code build has 23 automated contract tests (rule order, 120-minute boundary, touching B1's
+end, start = now, end after 24:00, hostile durations); the Sheets build was checked only on the
+eight manual cases. Untested on the Sheets side: start = now (09:00), exactly 120 minutes, an
+end after 24:00 (e.g. 23:30 + 60), a fractional duration such as 1.5, and an empty start cell.
+Evidence needed: run those inputs in the sheet and compare B8 with the code build's result for
+the same input.
+
+2. Maintainability
+Code: rules, validation and display are in separate files (validation.ts, rules.ts,
+AvailabilityChecker.tsx), every change is a git diff, and a regression would fail the Vitest
+suite. Sheets: the whole workflow is one IFS formula plus helper cells; a change is an edit to a
+cell with no test run and no line-by-line diff (§7.3). Risk: an edit to B8 or a helper cell
+silently breaks a rule. Evidence needed: change one rule on purpose (e.g. 120 → 90) and see
+whether anything in the sheet flags it — in the code build the contract tests would fail.
+
+3. Portability
+Code: plain TypeScript/React, runs anywhere with Node; `npm run build` gives static files.
+Sheets: the .xlsx export loses the message formula (B9 becomes __xludf.DUMMYFUNCTION with a
+frozen value, §7.4), so the export is not a working copy outside Google. Unverified: whether
+IFS, SUMPRODUCT and the checkbox in B4 behave the same in Excel or LibreOffice. Evidence needed:
+open the .xlsx in Excel, change B2/B3, and check whether B8 and B9 recalculate.
+
+4. Cost
+Both are 0 today (§1, §5.1). Assumption to verify: the code build stays free only while it runs
+locally — hosting it for students would add a cost; the Sheets build stays free only within the
+free Google plan's terms. Evidence needed: the hosting price for a static site, and Google's
+current free-plan limits.
+
+5. Security
+Neither build is secure merely because of how it was built. Code: output is React text (no
+innerHTML found), input is validated, but the dev toolchain has 24 known advisories, 3 critical
+(§8, SCA = issue). Runtime dependencies report 0. Sheets: plain-text cells and Restricted
+sharing (§8), but the security of the platform cannot be audited, and anyone later given edit
+rights could change formulas or the Bookings sheet — there is no sheet protection.
+Evidence needed: Share → General access stays "Restricted"; Data → Protect sheets and ranges
+shows whether Bookings and the formulas are locked; `npm audit --audit-level=high` for the code.
+
+Unsupported assumptions in the evidence
+- "Low-code was slower/faster": the low-code minutes after setup are estimates (§7.1), and the
+  code minutes come from timestamps that include waiting for and reading the assistant's answer.
+  The setup difference (15 vs 8 min) is the only clock-timed comparison.
+- "Bookings are never changed" (T8) was shown after T1–T7 once; on the Sheets side it holds
+  only while nobody else can edit the file.
+- The code build's phone-width check is one screenshot at 390 px; other widths are not shown.
+- The SCA row for Sheets is n/a because nobody outside Google can see its dependencies; that is
+  not evidence that there are none.
+- The code build's dev advisories are reported by npm audit; whether any is exploitable in this
+  project was not tested.
+
+Overall: on this evidence both are equally correct for T1–T8; the code build has stronger
+verification (automated tests), review (git diffs) and portability, the Sheets build had a
+small, contained setup but weaker change control and an export that does not keep working.
 ```
 
 ### 9.3 Its claims, checked
@@ -360,15 +418,21 @@ The answer, unedited:
 
 | Claim (from the answer) | What I checked | Label |
 | --- | --- | --- |
-| | | |
-| | | |
-| | | |
+| The Sheets build was not tested on start = now, exactly 120 minutes, an end after 24:00, 1.5 or an empty start | the finished T1–T8 run: it has no start = now, no duration of exactly 120, no end after 24:00, no `1.5` and no empty `start`. This confirms that these tests are missing, not how the formula behaves on such inputs | confirmed |
+| The .xlsx export loses the `message` formula | inside the exported .xlsx, B9 holds a formula wrapped in `__xludf.DUMMYFUNCTION` with the cached T7 text. I did not check in Excel or Numbers whether it recalculates after changing B2 | plausible |
+| There is no sheet protection | Data → Protect sheets and ranges: the panel has no entries. This is a separate setting from general access, which showed Restricted earlier | confirmed |
 
 ### 9.4 My recommendation
 
-**Recommended:** code-based / low-code
+**Recommended:** code-based
 
 <!-- At least 40 words, citing your own numbers from §6, §7 and §8. Write below this line -->
+I chose to cite the measurements of §7.1 rather than replace them with estimates. I recommend code-based: both builds
+passed the real T1–T8 runs, 8/8, but the code felt clearer for maintaining the rule branches and the boundary rules.
+For the code build §7.1 gives 8/7/0/21 minutes; in the matrix build and repair is 7 against 11. For Sheets: setup
+15 minutes by the clock, implementation 9, debugging 2 and testing 7 — estimates. In Sheets there was no alert and
+general access is Restricted, but there is no sheet protection, and the recalculation of the formula in the .xlsx is
+not yet confirmed.
 
 ### 9.5 Checks I am keeping as FAIL or ERROR
 
@@ -376,7 +440,7 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| none | no FAIL remains in T1–T8. I do not count the untested boundary cases as PASS. |
 
 ---
 
@@ -391,3 +455,12 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
      took 34 minutes against 6." -->
 
 <!-- Write your reflection below this line -->
+<!-- Written by me in Russian and translated into English by Claude without changing the content. -->
+AI suggested the formulas for Sheets and helped match the results to the availability rules. I ran T1–T8 myself on
+both builds: T2 gave `overlap`, T7 gave `available`, and T8 confirmed that only B1 and B2 remained. I checked the
+hostile values: in Sheets they gave `invalid_time`, the HTML payload stayed text and no alert appeared; in the code
+build the `type=number` field blocked text. One AI weakness: Gemini first labelled the claim that the sheet has no
+protection `unsupported` without checking the menu; after a hint I opened the panel myself, saw that the list is empty,
+so the right label is `confirmed`. The `#ERROR!` came from my own accidental typing in B9 and was
+fixed. The boundary cases and the .xlsx recalculation in Excel are not checked yet. My impression: the spreadsheet seemed
+faster at first, but the code is clearer with many branches.
