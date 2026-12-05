@@ -113,9 +113,9 @@ python3 -m http.server 8000
 
 | # | Kind | What | Why |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
+| 1 | prompt | Requested a read-only review limited to `sis-06/code/`, covering five areas and returning at least five findings. | Keep the review separate from the report, low-code workbook and evidence. |
+| 2 | prompt | Asked to fix findings #2 and #1 test-first: show each failing test, make a minimal fix, then show all tests and the diff; do not commit. | Reproduce the reported problems before changing code. |
+| 3 | edit | Added regression tests and guards for malformed catalog entries and empty or non-string SKU/item fields. | The new tests failed before the fixes; the full suite passed 12/12 afterward. |
 
 ---
 
@@ -451,19 +451,19 @@ ok 12 - inventory record validation rejects a non-string item label
 
 | Area | What I inspected | Result | Evidence |
 | --- | --- | --- | --- |
-| Input / output handling | | | |
-| Injection or XSS | | | |
-| Permissions | | | |
-| Public sharing | | | |
-| Secrets | | | |
+| Input / output handling | Submitted `abc`, `-5` and hostile markup to the code app. | ok | Each produced `INVALID_INPUT` and `Enter a SKU in the format SKU-###.` |
+| Injection or XSS | Searched the code for common HTML/JavaScript sinks and submitted `<img src=x onerror=alert(1)>` in both builds. | ok | The search had no matches; the code app returned `INVALID_INPUT`, and no alert appeared in either build. |
+| Permissions | Checked the static app's scope; it has no sign-in or role-based permission flow. | n/a | Local app structure in `code/index.html` and `code/app.js`. |
+| Public sharing | Opened the Google Sheets sharing panel without changing settings. | ok | General access showed `Доступ ограничен.` (Restricted). |
+| Secrets | Ran a targeted search for common API-token and private-key patterns in `code/`. | ok | No matches found. |
 
 ### 7.3 SAST, DAST and SCA
 
 | Kind | What it is, in my words | What I applied to this project | Result |
 | --- | --- | --- | --- |
-| SAST | | | |
-| DAST | | | |
-| SCA | | | |
+| SAST | | Ran `rg` for `innerHTML`, `outerHTML`, `document.write` and `eval(` in `sis-06/code`. | No matches; this was a narrow source search, not a full SAST scan. |
+| DAST | | Submitted `abc`, `-5` and `<img src=x onerror=alert(1)>` in the code app and Google Sheet; watched for output and alert dialogs. | Code: all three returned `INVALID_INPUT` and `Enter a SKU in the format SKU-###.`; no alert. Sheets: B3 showed `invalid_input`; on the repeated capture B4 showed the same validation message; no alert. The first capture of `abc` read a stale `SKU-900` message, so I repeated it. |
+| SCA | | Ran `npm audit` and `npm audit --omit=dev` in `sis-06/code`; checked for `package*.json`. | Both audits stopped with `ENOLOCK` because there is no lockfile; no `package*.json` was present, so dependency vulnerabilities were not assessed. |
 
 ### 7.4 Agent tool permissions and prompt-injection exposure
 
@@ -548,25 +548,25 @@ At least **two** complete exchanges.
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| Verification sources | |
+| Tool and date | Copilot SDK in VS Code, security-review agent; 2026-12-05 |
+| Exact model | not displayed |
+| Prompt (summary) | The exact read-only review prompt is recorded in §6.1; it limited the review to `sis-06/code/` and requested findings across five areas. |
+| Output I used | The seven findings in §6.1; findings #1 and #2 were selected for test-first verification and fixes. |
+| Problems I found in it | The review's “Confirmed by inspection” labels were the agent's assessment, not my verification; I reproduced #1 and #2 before marking them confirmed in §6.2. |
+| Changes I made | Added failing regression tests first, then fixed malformed catalog handling and SKU/item validation; I committed the changes as `1fa9f64` and `a3eaa79`. |
+| Verification sources | My reproductions and labels in §6.2, diffs and before/after test output in §6.3–§6.4, and the 12/12 run of `node --test tests/reorder.test.js`. |
 
 ### 11.2 Exchange 2
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| Verification sources | |
+| Tool and date | Copilot SDK in VS Code; 2026-12-05 |
+| Exact model | not displayed |
+| Prompt (summary) | “Fix #2 and #1. For each, first show a failing test and its output, then the minimal fix, then all tests and the diff. Do not commit.” |
+| Output I used | The two regression tests, minimal guards in `logic.js` and `validation.js`, failing-test output, full test output and diff. |
+| Problems I found in it | The fixes only added lines, so checker L10 still fails because its diff pattern requires both removed and added lines; this is recorded in §11.3 rather than worked around. |
+| Changes I made | Reviewed the changes and committed them myself as `1fa9f64` and `a3eaa79`; no commit was made by the assistant. |
+| Verification sources | Terminal output in §6.3–§6.4 and `node --test tests/reorder.test.js`: 12 passed, 0 failed. |
 
 ### 11.3 Checks I am keeping as FAIL or ERROR
 
