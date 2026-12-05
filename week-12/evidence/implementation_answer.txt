@@ -1,0 +1,45 @@
+Implemented the Week 12 contract (README §3) in week-12/app (React + TypeScript, Vite, Vitest).
+Validation, the availability rules and the display are in separate files under src/contract/.
+
+Changed files:
+1. src/contract/data.ts (new) — the fixed, fictional data: ROOM_LABEL "Room A-101", BOOKINGS
+   B1 10:00-11:00 and B2 14:00-15:00 as frozen objects (Object.freeze), the six reason codes
+   spelled as in the contract, MAX_DURATION_MINUTES = 120, DEFAULT_NOW = "09:00".
+2. src/contract/validation.ts (new) — rule 1 only: parseTime ("HH:MM" → minutes),
+   parseDuration (whole numbers only; "", "abc", "1.5", "<img …>" are rejected), validateRequest:
+   a bad start or now, a duration that is not a whole number or ≤ 0, or an end after 24:00
+   → not ok with a message. No availability rule here.
+3. src/contract/rules.ts (new) — rules 2–6 in the contract's order: start ≤ now → past_time;
+   duration > 120 → too_long; roomBlocked → room_blocked; start < b.end && end > b.start →
+   overlap (touching is allowed); otherwise available. checkRequest = validation, then the rules;
+   it returns { isAvailable, reasonCode, message } and never changes the bookings.
+4. src/contract/AvailabilityChecker.tsx (new) — the UI: inputs start (time), durationMinutes
+   (number), now (time, default 09:00), roomBlocked (checkbox); shows Available / Unavailable,
+   the reasonCode and the message as React text (no innerHTML); lists B1 and B2. Responsive grid
+   (one column on phones, two on large screens).
+5. src/App.tsx (modified) — now renders only the header and AvailabilityChecker. The old
+   start/end form, the room selector and the Week 11 "Explain availability" box are no longer
+   shown on the page.
+6. src/contract/contract.test.ts (new) — 23 tests: T1–T8 exactly as in README §3.5, the rule
+   order (past before blocked, too_long before overlap), boundaries (120 min, touching B1's end,
+   start = now, end after 24:00), hostile durations ("", "abc", "-5", "1.5",
+   "<img src=x onerror=alert(1)>"), and that every result uses one of the six codes.
+
+Not changed: src/booking.ts, src/explain.ts, src/lib/*, and their tests (booking.test.ts,
+explain.test.ts); package.json and package-lock.json (no new dependency).
+
+Test results — real run in a copy of week-12/app after npm ci (Vitest 2.1.9):
+Test Files 3 passed (3), Tests 58 passed (58) — 35 existing + 23 new. npm run lint, npm run
+typecheck and npm run build also exited 0 (build warning: "caniuse-lite is outdated").
+
+Limitations:
+- The page has not been opened in a browser by me: desktop and phone-width layout, and T1–T8 on
+  the page, must be checked by hand.
+- One fixed room and one day only, as the contract says; no persistence, no real clock.
+- The old Week 10/11 code (booking.ts, explain.ts, lib/sampleData.ts) stays in the repository
+  and its tests still run, but the page no longer uses it: dead code to remove later, or keep
+  for the earlier weeks.
+- An <input type="time"> lets the browser restrict what can be typed, so some hostile start
+  values can only be tested through the unit tests, not on the page.
+- The duration field is type="number": a browser may block letters, so "abc" may reach the
+  check as an empty value; both give invalid_time.
