@@ -1,0 +1,39 @@
+$ npm test && npm run lint && npm run typecheck && npm run build
+
+> vite-react-typescript-starter@0.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 .../project
+
+ ✓ src/booking.test.ts (21 tests) 3ms
+ ✓ src/booking.rules.test.ts (2 tests) 48ms
+ ✓ src/explain.test.ts (14 tests) 54ms
+
+ Test Files  3 passed (3)
+      Tests  37 passed (37)
+   Start at  11:09:26
+   Duration  213ms (transform 76ms, setup 0ms, collect 101ms, tests 105ms, environment 0ms, prepare 151ms)
+
+
+> vite-react-typescript-starter@0.0.0 lint
+> eslint .
+
+
+> vite-react-typescript-starter@0.0.0 typecheck
+> tsc --noEmit -p tsconfig.app.json
+
+
+> vite-react-typescript-starter@0.0.0 build
+> vite build
+
+vite v5.4.21 building for production...
+transforming...
+✓ 1572 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.71 kB │ gzip:  0.38 kB
+dist/assets/index-DYXuY2Fj.css   13.89 kB │ gzip:  3.40 kB
+dist/assets/index-CuemfxQp.js   162.50 kB │ gzip: 51.70 kB
+✓ built in 667ms
+exit=0
