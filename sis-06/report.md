@@ -84,21 +84,27 @@ The file in `code/` for each part (add the function name if you like: `code/logi
 
 | Part | File in `code/` | What it does |
 | --- | --- | --- |
-| Input validation | | |
-| Core logic | | |
-| User-facing output | | |
+| Input validation | `code/validation.js` | Validates SKU format and catalog quantity ranges. |
+| Core logic | `code/logic.js` | `checkInventory` maps validated input and catalog data to the contract result. |
+| User-facing output | `code/app.js`, `code/index.html`, `code/styles.css` | Accepts a SKU, displays the result and read-only catalog, and styles the responsive page. |
 
 ### 3.2 Build and run
 
 The commands, exactly as in `code/README.md`:
 
 ```text
-(paste here)
+cd sis-06/code
+node --test tests/reorder.test.js
+
+cd sis-06/code
+python3 -m http.server 8000
 ```
 
 ### 3.3 Demonstration
 
 <!-- Name the screenshot(s) in evidence/ (code-....png) and say what each shows. Write below this line -->
+
+`evidence/code-stockcheck-390.png` shows the code-based application in a 390 px-wide mobile viewport.
 
 ### 3.4 AI prompts, edits and my own decisions
 
@@ -119,10 +125,10 @@ The commands, exactly as in `code/README.md`:
 
 | | |
 | --- | --- |
-| Platform | |
-| Plan (`free` and its name) | |
-| Built-in AI used? (`no` / `yes`: what it generated) | |
-| Export in `lowcode/` (the file names, or `none`: see `lowcode/README.md`) | |
+| Platform | Google Sheets |
+| Plan (`free` and its name) | Free Google account |
+| Built-in AI used? (`no` / `yes`: what it generated) | no |
+| Export in `lowcode/` (the file names, or `none`: see `lowcode/README.md`) | `StockCheck Inventory.xlsx` |
 
 ### 4.2 Configuration
 
@@ -130,22 +136,26 @@ How each part of the contract (§2.3) is configured in the builder.
 
 | Part | How I configured it |
 | --- | --- |
-| Inputs | |
-| Rules | |
-| Outputs | |
-| Sample data | |
-| Expressions | |
+| Inputs | `Check!B2` accepts one SKU string. The helper formula trims whitespace and converts it to uppercase in `Check!E2`. |
+| Rules | `Check!B3` checks for blank/malformed input, looks up the normalized SKU, validates the matching inventory row, then returns `not_found`, `data_error`, `reorder` or `in_stock`. Reorder is triggered when on-hand stock is less than or equal to the reorder point. |
+| Outputs | `Check!B3:B6` show reason code, message, on-hand quantity and order quantity. Error cases leave the quantity outputs blank. `evidence/lowcode-form.png` shows T8; `evidence/lowcode-overlap.png` shows T2. |
+| Sample data | `Inventory!A2:E6` contains the five fictional catalog rows from §2.3, including the deliberately invalid `SKU-900` row; `evidence/lowcode-inventory.png` shows these rows after testing. |
+| Expressions | `Check!E2:E7` normalize and validate the lookup data; formulas in `Check!B3:B6` produce the contract result. The inventory sheet is read by formulas and was not changed by lookups. |
 
 ### 4.3 Restrictions and workarounds
 
 | Restriction | Workaround |
 | --- | --- |
-| | |
+| Long output messages are clipped visually by the default width of column B. | The full result was checked from the cell's accessible value; `lowcode-overlap.png` shows the T2 result, though the visible message is clipped. |
+| Logic is expressed in editable spreadsheet formulas rather than a separate application layer. | Kept lookup helpers in `Check!E2:E7` and source records in the separate `Inventory` sheet. |
+| The XLSX export represents Google Sheets `TO_TEXT` and `REGEXMATCH` formulas using `__xludf.DUMMYFUNCTION`; recalculation in Excel/Numbers was not tested. | Use the live Google Sheet for the tested behavior; retain the XLSX as the requested export, not as verified cross-application behavior. |
 
 ### 4.4 Incomplete, mocked or simulated
 
 <!-- Everything in the low-code version that is incomplete, mocked or simulated, clearly labelled.
      "None" only if it is true. Write below this line -->
+
+None. T1–T8 were entered and observed in the live Google Sheet; no results were simulated.
 
 ---
 
@@ -157,14 +167,14 @@ At least eight cases, T1–T8, written **before** either version was built. **Ca
 
 | ID | Category | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | normal | `SKU-100` | `in_stock`; `onHand=12`; order quantity 0; USB-C Cable in-stock message. | Not run yet. | NOT RUN | Not run yet. | NOT RUN |
-| T2 | boundary | `SKU-200` (on hand equals reorder point) | `reorder`; `onHand=5`; quantity 10; Wireless Mouse reorder message. | Not run yet. | NOT RUN | Not run yet. | NOT RUN |
-| T3 | boundary | `SKU-300` (one below reorder point) | `reorder`; `onHand=4`; quantity 11; HDMI Adapter reorder message. | Not run yet. | NOT RUN | Not run yet. | NOT RUN |
-| T4 | invalid | Blank or whitespace-only SKU | `invalid_input`; “Enter a SKU in the format SKU-###.”; no stock or order details. | Not run yet. | NOT RUN | Not run yet. | NOT RUN |
-| T5 | invalid | `<img src=x onerror=alert(1)>` as the SKU | `invalid_input`; generic format message; no alert or HTML execution. | Not run yet. | NOT RUN | Not run yet. | NOT RUN |
-| T6 | repeated | Submit `SKU-200` twice without editing inventory | Both results are identical (`reorder`, `onHand=5`, quantity 10); catalog row is unchanged. | Not run yet. | NOT RUN | Not run yet. | NOT RUN |
-| T7 | error | `SKU-404` (valid format, no matching row) | `not_found`; “No inventory record was found for SKU-404.” | Not run yet. | NOT RUN | Not run yet. | NOT RUN |
-| T8 | error | `SKU-900` (`onHand=-1`; `targetStock=10,001`) | `data_error`; “Inventory data for SKU-900 is invalid.”; no stock or order details and no crash. | Not run yet. | NOT RUN | Not run yet. | NOT RUN |
+| T1 | normal | `SKU-100` | `in_stock`; `onHand=12`; order quantity 0; USB-C Cable in-stock message. | `IN_STOCK`; “SKU-100: USB-C Cable is in stock; no reorder is needed.”; on hand 12; order quantity 0. | PASS | `in_stock`; “SKU-100: USB-C Cable is in stock; no reorder is needed.”; on hand 12; order quantity 0. | PASS |
+| T2 | boundary | `SKU-200` (on hand equals reorder point) | `reorder`; `onHand=5`; quantity 10; Wireless Mouse reorder message. | `REORDER`; “SKU-200: Reorder 10 units of Wireless Mouse.”; on hand 5; order quantity 10. | PASS | `reorder`; “SKU-200: Reorder 10 units of Wireless Mouse.”; on hand 5; order quantity 10. | PASS |
+| T3 | boundary | `SKU-300` (one below reorder point) | `reorder`; `onHand=4`; quantity 11; HDMI Adapter reorder message. | `REORDER`; “SKU-300: Reorder 11 units of HDMI Adapter.”; on hand 4; order quantity 11. | PASS | `reorder`; “SKU-300: Reorder 11 units of HDMI Adapter.”; on hand 4; order quantity 11. | PASS |
+| T4 | invalid | Blank or whitespace-only SKU | `invalid_input`; “Enter a SKU in the format SKU-###.”; no stock or order details. | `INVALID_INPUT`; “Enter a SKU in the format SKU-###.” | PASS | Blank input returned `invalid_input`; “Enter a SKU in the format SKU-###.”; no stock or order details. | PASS |
+| T5 | invalid | `<img src=x onerror=alert(1)>` as the SKU | `invalid_input`; generic format message; no alert or HTML execution. | `INVALID_INPUT`; generic format message; no alert appeared. | PASS | `invalid_input`; “Enter a SKU in the format SKU-###.”; no alert appeared. | PASS |
+| T6 | repeated | Submit `SKU-200` twice without editing inventory | Both results are identical (`reorder`, `onHand=5`, quantity 10); catalog row is unchanged. | Both submissions returned the same REORDER result, on hand 5 and quantity 10; catalog text before/after was identical. | PASS | Both submissions returned `reorder`; “SKU-200: Reorder 10 units of Wireless Mouse.”; on hand 5 and quantity 10. The Inventory rows remained unchanged when checked after the cases. | PASS |
+| T7 | error | `SKU-404` (valid format, no matching row) | `not_found`; “No inventory record was found for SKU-404.” | `NOT_FOUND`; “No inventory record was found for SKU-404.” | PASS | `not_found`; “No inventory record was found for SKU-404.” | PASS |
+| T8 | error | `SKU-900` (`onHand=-1`; `targetStock=10,001`) | `data_error`; “Inventory data for SKU-900 is invalid.”; no stock or order details and no crash. | `DATA_ERROR`; “Inventory data for SKU-900 is invalid.”; no stock/order details; page remained responsive. | PASS | `data_error`; “Inventory data for SKU-900 is invalid.”; no stock or order details. | PASS |
 
 ---
 
