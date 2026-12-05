@@ -138,7 +138,7 @@ How each part of the contract (§2.3) is configured in the builder.
 | --- | --- |
 | Inputs | `Check!B2` accepts one SKU string. The helper formula trims whitespace and converts it to uppercase in `Check!E2`. |
 | Rules | `Check!B3` checks for blank/malformed input, looks up the normalized SKU, validates the matching inventory row, then returns `not_found`, `data_error`, `reorder` or `in_stock`. Reorder is triggered when on-hand stock is less than or equal to the reorder point. |
-| Outputs | `Check!B3:B6` show reason code, message, on-hand quantity and order quantity. Error cases leave the quantity outputs blank. `evidence/lowcode-form.png` shows T8; `evidence/lowcode-overlap.png` shows T2. |
+| Outputs | `Check!B3:B6` show reason code, message, on-hand quantity and order quantity. Error cases leave the quantity outputs blank. `evidence/lowcode-form.png` shows T8; `evidence/lowcode-reorder-boundary.png` shows T2. |
 | Sample data | `Inventory!A2:E6` contains the five fictional catalog rows from §2.3, including the deliberately invalid `SKU-900` row; `evidence/lowcode-inventory.png` shows these rows after testing. |
 | Expressions | `Check!E2:E7` normalize and validate the lookup data; formulas in `Check!B3:B6` produce the contract result. The inventory sheet is read by formulas and was not changed by lookups. |
 
@@ -146,7 +146,7 @@ How each part of the contract (§2.3) is configured in the builder.
 
 | Restriction | Workaround |
 | --- | --- |
-| Long output messages are clipped visually by the default width of column B. | The full result was checked from the cell's accessible value; `lowcode-overlap.png` shows the T2 result, though the visible message is clipped. |
+| Long output messages are clipped visually by the default width of column B. | The full result was checked from the cell's accessible value; `lowcode-reorder-boundary.png` shows the T2 result, though the visible message is clipped. |
 | Logic is expressed in editable spreadsheet formulas rather than a separate application layer. | Kept lookup helpers in `Check!E2:E7` and source records in the separate `Inventory` sheet. |
 | The XLSX export represents Google Sheets `TO_TEXT` and `REGEXMATCH` formulas using `__xludf.DUMMYFUNCTION`; recalculation in Excel/Numbers was not tested. | Use the live Google Sheet for the tested behavior; retain the XLSX as the requested export, not as verified cross-application behavior. |
 
