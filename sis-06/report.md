@@ -184,19 +184,76 @@ At least eight cases, T1–T8, written **before** either version was built. **Ca
 
 How you made sure the assistant made no automatic changes, and what it was given:
 
-<!-- Write below this line -->
+The `security-review` agent was run in read-only mode and was explicitly told not to edit or generate modifications. It was limited to `sis-06/code/`; it was not given `report.md`, `lowcode/` or `evidence/`. The code worktree had no changes before the regression tests and fixes were started.
 
 What you sent, exactly:
 
-```text
-(paste here)
-```
+````text
+Perform the SIS #06 Task 5 review of only the code-based application under sis-06/code/. Read files and tests only; do not edit or generate modifications. Review five areas: correctness, security, maintainability, testing, and failure handling. Return at least five distinct findings with area, severity, exact file/line or test evidence, whether confirmed by inspection versus requiring user verification, and practical fix suggestions. Also identify two concrete, low-risk confirmed findings that the student could fix and retest. Do not review or modify report.md, lowcode/, or evidence/. Stop after the findings and fix suggestions.
+````
 
 The answer, pasted unedited:
 
-```text
-(paste here)
-```
+````text
+## Findings
+
+1. **Area:** Correctness  
+   **Severity:** Medium  
+   **Location:** `/Users/orazbajkojbagar/Desktop/5 semester/Software/2 assignment/sis-06/code/validation.js:13-24`  
+   **Evidence:** `validateInventoryRecord()` checks quantities only. It does not verify that `record.sku` or `record.item` is a non-empty string. A record with a missing or object-valued `item` can pass validation, causing a malformed message or `"undefined"` text.  
+   **Status:** Confirmed by inspection; exploitability is limited because the catalog is currently a fixed module.  
+   **Fix:** Require a matching string SKU and a non-empty string item in `validateInventoryRecord()`. Add tests for missing/invalid SKU and item fields.
+
+2. **Area:** Failure handling  
+   **Severity:** Medium  
+   **Location:** `/Users/orazbajkojbagar/Desktop/5 semester/Software/2 assignment/sis-06/code/logic.js:14`  
+   **Evidence:** `catalog.filter((record) => record.sku === sku)` dereferences `record.sku` before corruption is passed to `validateInventoryRecord()`. A `null`, `undefined`, or primitive catalog entry throws a `TypeError` instead of returning `data_error`.  
+   **Status:** Confirmed by inspection; requires verification that the catalog may be supplied or replaced externally.  
+   **Fix:** Safely handle entries, for example `catalog.filter((record) => record?.sku === sku)`, and cover malformed catalog entries with tests.
+
+3. **Area:** Failure handling / Correctness  
+   **Severity:** Low  
+   **Location:** `/Users/orazbajkojbagar/Desktop/5 semester/Software/2 assignment/sis-06/code/app.js:4-7,63-68`  
+   **Evidence:** The UI stores DOM queries directly and immediately registers handlers/rendering. If any required element is absent or renamed, the submit handler or catalog renderer throws instead of producing a recoverable UI error.  
+   **Status:** Confirmed in code; browser failure requires user verification by changing or omitting the corresponding HTML.  
+   **Fix:** Check required elements for `null` and return with one clear initialization warning, or centralize DOM initialization and fail visibly.
+
+4. **Area:** Testing  
+   **Severity:** Medium  
+   **Location:** `/Users/orazbajkojbagar/Desktop/5 semester/Software/2 assignment/sis-06/code/tests/reorder.test.js:30-68`  
+   **Evidence:** The suite passes 9/9 tests, but it does not test normalized lookup with surrounding whitespace/lowercase, duplicate SKUs through the custom `catalog` argument, malformed catalog entries, wrong item types, or quantity relationships beyond the damaged sample.  
+   **Status:** Confirmed by inspection and test execution.  
+   **Fix:** Add table-driven tests for each malformed record shape and boundary case, including duplicate SKU and lowercase/trimmed input.
+
+5. **Area:** Testing / Maintainability  
+   **Severity:** Low  
+   **Location:** `/Users/orazbajkojbagar/Desktop/5 semester/Software/2 assignment/sis-06/code/tests/reorder.test.js:64-68`  
+   **Evidence:** The upper-bound test asserts acceptance of `SKU-999` but only because `onHand=10,000` and `reorderPoint=9,999`; it does not verify the other upper-limit combinations or that values above 10,000 are rejected.  
+   **Status:** Confirmed by inspection.  
+   **Fix:** Replace the single upper-bound test with an explicit boundary table: 0, 10,000 accepted; −1 and 10,001 rejected.
+
+6. **Area:** Security  
+   **Severity:** Low  
+   **Location:** `/Users/orazbajkojbagar/Desktop/5 semester/Software/2 assignment/sis-06/code/app.js:24-30,55-57` and `/Users/orazbajkojbagar/Desktop/5 semester/Software/2 assignment/sis-06/code/tests/reorder.test.js:35-38`  
+   **Evidence:** Browser output uses `textContent` rather than HTML parsing, and the hostile markup test returns `invalid_input`. No confirmed DOM-XSS sink is present.  
+   **Status:** Confirmed.  
+   **Fix:** Preserve `textContent`; do not replace it with `innerHTML` if the UI is later refactored.
+
+7. **Area:** Maintainability  
+   **Severity:** Low  
+   **Location:** `/Users/orazbajkojbagar/Desktop/5 semester/Software/2 assignment/sis-06/code/inventory.js:1-37`  
+   **Evidence:** The production-style catalog contains an intentionally damaged row and fixed sample boundary rows. This makes it unclear whether a deployed catalog should contain test fixtures, and it tightly mixes data and validation fixtures.  
+   **Status:** Confirmed by inspection; deployment use requires user verification.  
+   **Fix:** Keep the catalog clean and move damaged/boundary data into dedicated test fixtures.
+
+## Two low-risk confirmed fixes
+
+1. **Catalog-record validation:** Add SKU/item type checks in `/Users/orazbajkojbagar/Desktop/5 semester/Software/2 assignment/sis-06/code/validation.js:13-24`, then add matching tests to `/Users/orazbajkojbagar/Desktop/5 semester/Software/2 assignment/sis-06/code/tests/reorder.test.js`.  
+   **Retest:** `node --test tests/reorder.test.js`
+
+2. **Boundary test coverage:** Add explicit 0, 10,000, −1, and 10,001 quantity cases plus normalized/lowercase lookup cases in `/Users/orazbajkojbagar/Desktop/5 semester/Software/2 assignment/sis-06/code/tests/reorder.test.js`.  
+   **Retest:** `node --test tests/reorder.test.js`
+````
 
 ### 6.2 The findings, investigated
 
@@ -206,46 +263,173 @@ evidence names a file in `code/` or a test case (T1…).
 
 | # | Finding (short) | Area | What I opened or ran | Label | Evidence or why not |
 | --- | --- | --- | --- | --- | --- |
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
-| 4 | | | | | |
-| 5 | | | | | |
+| 1 | Empty `item` or `sku` in a catalog record is not rejected as `data_error` | correctness | Ran `checkInventory('SKU-100', [{sku:'SKU-100', item:'', onHand:12, reorderPoint:5, targetStock:20}])` and read `code/validation.js` | confirmed | `code/validation.js`; returned `in_stock` with an empty item label before fix `a3eaa79` |
+| 2 | A malformed (`null`) catalog entry throws `TypeError` instead of returning `data_error` | failure handling | Ran `checkInventory('SKU-100', [null])` and read `code/logic.js` | confirmed | `code/logic.js:14:53`; threw `TypeError: Cannot read properties of null (reading 'sku')` before fix `1fa9f64` |
+| 3 | No tests for whitespace/case normalization or duplicate SKUs | testing | Ran `grep -nE "^test\(" tests/reorder.test.js` | confirmed | `code/tests/reorder.test.js` lists T1–T8 and 4 other tests, but no case/whitespace or duplicate-SKU test |
+| 4 | The app assumes the DOM elements exist in `app.js`; altered markup would break start-up | failure handling | Read `code/app.js` without changing the HTML | plausible | Not reproduced with altered HTML; a risk from reading the code only |
+| 5 | No separate tests for `-1`, `0` or `10001` | testing | Ran `grep -nE "^test\(" tests/reorder.test.js` | confirmed | `code/tests/reorder.test.js` has no test named for `-1`, `0` or `10001` |
+| 6 | Boundary and corrupt sample rows sit in the app's catalog | maintainability | Ran `grep -n "SKU-9" inventory.js` | confirmed | `code/inventory.js:24` (`SKU-999`) and `:31` (`SKU-900`, onHand `-1`, target `10001`) |
 
 ### 6.3 The first fix
 
-**Finding:** #?
+**Finding:** #2
 
-**What I changed, and why:**
+**What I changed, and why:** In commit `1fa9f64`, added a guard before `catalog.filter` so a non-array catalog or a catalog containing `null`, a primitive, or an array returns `data_error` instead of throwing while reading `.sku`.
 
 The diff (`git diff`), or `not feasible` and why:
 
-```text
-(paste here)
+```diff
+diff --git a/sis-06/code/logic.js b/sis-06/code/logic.js
+index aa1dfdc..6a2e0d2 100644
+--- a/sis-06/code/logic.js
++++ b/sis-06/code/logic.js
+@@ -11,6 +11,16 @@ export function checkInventory(input, catalog = inventory) {
+     return errorResult("invalid_input", "Enter a SKU in the format SKU-###.");
+   }
+ 
++  if (
++    !Array.isArray(catalog) ||
++    catalog.some(
++      (record) =>
++        record === null || typeof record !== "object" || Array.isArray(record),
++    )
++  ) {
++    return errorResult("data_error", `Inventory data for ${sku} is invalid.`);
++  }
++
+   const matches = catalog.filter((record) => record.sku === sku);
+   if (matches.length === 0) {
+     return errorResult("not_found", `No inventory record was found for ${sku}.`);
 ```
 
 The re-test (the real output, or the T-cases run again and their results):
 
 ```text
-(paste here)
+Before fix, `node --test --test-name-pattern="malformed catalog entry" tests/reorder.test.js` (output excerpt):
+TAP version 13
+# Subtest: a malformed catalog entry returns a data error instead of throwing
+not ok 1 - a malformed catalog entry returns a data error instead of throwing
+  failureType: 'testCodeFailure'
+error: "Cannot read properties of null (reading 'sku')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+
+After fix, the focused test (output excerpt):
+TAP version 13
+# Subtest: a malformed catalog entry returns a data error instead of throwing
+ok 1 - a malformed catalog entry returns a data error instead of throwing
+...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+
+After both fixes, `node --test tests/reorder.test.js`:
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
 ```
 
 ### 6.4 The second fix
 
-**Finding:** #?
+**Finding:** #1
 
-**What I changed, and why:**
+**What I changed, and why:** In commit `a3eaa79`, `validateInventoryRecord` now rejects records whose SKU or item label is not a non-empty string, preventing malformed records from producing invalid output.
 
 The diff (`git diff`), or `not feasible` and why:
 
-```text
-(paste here)
+```diff
+diff --git a/sis-06/code/tests/reorder.test.js b/sis-06/code/tests/reorder.test.js
+index cbed9f6..4b26bd1 100644
+--- a/sis-06/code/tests/reorder.test.js
++++ b/sis-06/code/tests/reorder.test.js
+@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
+ import test from "node:test";
+ import { inventory } from "../inventory.js";
+ import { checkInventory } from "../logic.js";
++import { validateInventoryRecord } from "../validation.js";
+@@ -66,3 +67,18 @@ test("valid quantities at the upper limit are accepted", () => {
+   assert.equal(result.onHand, 10_000);
+ });
++
++test("a malformed catalog entry returns a data error instead of throwing", () => {
++  assert.deepEqual(checkInventory("SKU-100", [null]), {
++    reasonCode: "data_error",
++    message: "Inventory data for SKU-100 is invalid.",
++  });
++});
++
++test("inventory record validation rejects an empty SKU", () => {
++  assert.equal(validateInventoryRecord({ ...inventory[0], sku: "" }), false);
++});
++
++test("inventory record validation rejects a non-string item label", () => {
++  assert.equal(validateInventoryRecord({ ...inventory[0], item: null }), false);
++});
+diff --git a/sis-06/code/validation.js b/sis-06/code/validation.js
+index ff574b3..a943dd7 100644
+--- a/sis-06/code/validation.js
++++ b/sis-06/code/validation.js
+@@ -15,6 +15,15 @@ export function validateInventoryRecord(record) {
+     return false;
+   }
+ 
++  if (
++    typeof record.sku !== "string" ||
++    !record.sku.trim() ||
++    typeof record.item !== "string" ||
++    !record.item.trim()
++  ) {
++    return false;
++  }
++
+   const quantities = [record.onHand, record.reorderPoint, record.targetStock];
 ```
 
 The re-test (the real output, or the T-cases run again and their results):
 
 ```text
-(paste here)
+Before fix, `node --test --test-name-pattern="inventory record validation" tests/reorder.test.js` (output excerpt):
+TAP version 13
+# Subtest: inventory record validation rejects an empty SKU
+not ok 1 - inventory record validation rejects an empty SKU
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+  code: 'ERR_ASSERTION'
+# Subtest: inventory record validation rejects a non-string item label
+not ok 2 - inventory record validation rejects a non-string item label
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+  code: 'ERR_ASSERTION'
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+
+After both fixes, `node --test tests/reorder.test.js` (output excerpt):
+# Subtest: inventory record validation rejects an empty SKU
+ok 11 - inventory record validation rejects an empty SKU
+# Subtest: inventory record validation rejects a non-string item label
+ok 12 - inventory record validation rejects a non-string item label
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
 ```
 
 ---
@@ -390,4 +574,4 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| L10 | Both fixes only add guard/validation lines, so the diffs have no removed lines; the checker's diff pattern requires both `-` and `+`. |
