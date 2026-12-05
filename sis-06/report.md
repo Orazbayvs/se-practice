@@ -113,9 +113,9 @@ python3 -m http.server 8000
 
 | # | Kind | What | Why |
 | --- | --- | --- | --- |
-| 1 | prompt | Requested a read-only review limited to `sis-06/code/`, covering five areas and returning at least five findings. | Keep the review separate from the report, low-code workbook and evidence. |
-| 2 | prompt | Asked to fix findings #2 and #1 test-first: show each failing test, make a minimal fix, then show all tests and the diff; do not commit. | Reproduce the reported problems before changing code. |
-| 3 | edit | Added regression tests and guards for malformed catalog entries and empty or non-string SKU/item fields. | The new tests failed before the fixes; the full suite passed 12/12 afterward. |
+| 1 | prompt | Asked the assistant to generate the code-based inventory check implementation with separate input validation, core logic, and user-facing output | Needed a clean modular structure matching the contract before writing and running tests |
+| 2 | prompt | Ran a read-only agentic review prompt covering correctness, security, maintainability, testing, and failure handling without allowing automatic file edits | Wanted independent inspection of potential flaws while keeping full control over edits and git status |
+| 3 | decision | Decided to fix findings #2 and #1 and accepted the fail-safe rule where any malformed catalog entry returns `data_error` | Preventing an unhandled TypeError on null records and rejecting empty item/sku fields avoids crashes and hides corrupted catalog state behind a safe error code |
 
 ---
 
@@ -440,10 +440,10 @@ ok 12 - inventory record validation rejects a non-string item label
 
 | Element | For this application |
 | --- | --- |
-| Assets | |
-| Trust boundaries | |
-| Attack surfaces | |
-| Likely misuse | |
+| Assets | Fictional inventory catalog records (SKU-100, SKU-200, SKU-300, SKU-404, SKU-900, SKU-999), stock/reorder calculations, and local project/spreadsheet state |
+| Trust boundaries | Boundary between raw user/catalog input and validation/calculation logic, and boundary between local files/browser sheet and external/agent tools |
+| Attack surfaces | SKU input field, catalog rows/fields (onHand, reorderPoint, targetStock, item), Google Sheets sharing/access controls, and assistant/agent access |
+| Likely misuse | Submitting empty, negative, out-of-range, or markup strings, exposing a sheet via permissive sharing, or giving an agent overly broad file/sheet access |
 
 ### 7.2 Inspection
 
@@ -461,14 +461,15 @@ ok 12 - inventory record validation rejects a non-string item label
 
 | Kind | What it is, in my words | What I applied to this project | Result |
 | --- | --- | --- | --- |
-| SAST | | Ran `rg` for `innerHTML`, `outerHTML`, `document.write` and `eval(` in `sis-06/code`. | No matches; this was a narrow source search, not a full SAST scan. |
-| DAST | | Submitted `abc`, `-5` and `<img src=x onerror=alert(1)>` in the code app and Google Sheet; watched for output and alert dialogs. | Code: all three returned `INVALID_INPUT` and `Enter a SKU in the format SKU-###.`; no alert. Sheets: B3 showed `invalid_input`; on the repeated capture B4 showed the same validation message; no alert. The first capture of `abc` read a stale `SKU-900` message, so I repeated it. |
-| SCA | | Ran `npm audit` and `npm audit --omit=dev` in `sis-06/code`; checked for `package*.json`. | Both audits stopped with `ENOLOCK` because there is no lockfile; no `package*.json` was present, so dependency vulnerabilities were not assessed. |
+| SAST | Static review of source code or formulas without running the app to spot risky patterns, logic flaws, or unsafe DOM/data handling | Ran `rg` for `innerHTML`, `outerHTML`, `document.write` and `eval(` in `sis-06/code`. | No matches; this was a narrow source search, not a full SAST scan. |
+| DAST | Running the actual application with test or hostile inputs to observe real runtime behavior and error responses | Submitted `abc`, `-5` and `<img src=x onerror=alert(1)>` in the code app and Google Sheet; watched for output and alert dialogs. | Code: all three returned `INVALID_INPUT` and `Enter a SKU in the format SKU-###.`; no alert. Sheets: B3 showed `invalid_input`; on the repeated capture B4 showed the same validation message; no alert. The first capture of `abc` read a stale `SKU-900` message, so I repeated it. |
+| SCA | Checking third-party libraries and packages for known vulnerabilities or dependency issues | Ran `npm audit` and `npm audit --omit=dev` in `sis-06/code`; checked for `package*.json`. | Both audits stopped with `ENOLOCK` because there is no lockfile; no `package*.json` was present, so dependency vulnerabilities were not assessed. |
 
 ### 7.4 Agent tool permissions and prompt-injection exposure
 
 <!-- At least 30 words: what the coding assistant could read, run and change, and where text a
      user types could reach a model as instructions. Write below this line -->
+In the code workflow, I kept the review read-only so the assistant could inspect files without making automatic edits, while in the Google Sheets build (StockCheck) general access was set to Restricted, though the browser showed a Sharing with Agent badge indicating a browser agent could view or potentially edit the sheet. Untrusted text typed by a user or stored in catalog rows could reach a model as instructions if raw input or external strings are concatenated into prompts or agent context without separation from system instructions. To limit this risk, I keep inputs treated as plain data rather than executable instructions, avoid real/sensitive data, restrict sharing permissions, and manually verify every change and command output.
 
 ---
 
@@ -478,10 +479,12 @@ ok 12 - inventory record validation rejects a non-string item label
 
 | Phase | Code-based | Low-code |
 | --- | --- | --- |
-| Setup | | |
-| Implementation | | |
-| Debugging | | |
-| Testing | | |
+| Setup | 10 | 10 |
+| Implementation | 20 | 15 |
+| Debugging | 37 | 5 |
+| Testing | 10 | 10 |
+
+Setup, Implementation, Testing and all low-code minutes are estimates from memory, not timed with a stopwatch; code-based Debugging is ~37 minutes by the terminal, 17:36 to 18:13, while finding and fixing findings #2 and #1.
 
 ### 8.2 Comparison matrix
 
@@ -489,18 +492,19 @@ Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table 
 
 | Criterion | Code-based | Low-code | Evidence |
 | --- | --- | --- | --- |
-| Test pass count | | | |
-| Customization | | | |
-| Maintainability | | | |
-| Security controls | | | |
-| Portability / versioning | | | |
-| Cost | | | |
+| Test pass count | 8/8 | 8/8 | Both builds passed all 8 cases T1–T8 in §5 (8/8 PASS) |
+| Customization | High | Medium | Custom validation/error rules and regression tests are straightforward in code; spreadsheet formulas fit standard rules but are less flexible for complex logic |
+| Maintainability | High | Medium | Code is split into separate modules with versioned tests, whereas formulas and sheet cells are harder to diff and refactor cleanly |
+| Security controls | High | Medium | Full control over input checks and output handling in code; Google Sheets has Restricted general access, but Sharing with Agent requires care |
+| Portability / versioning | High | Low | Stored directly in git with diffs and test runners; spreadsheet export was not verified in Excel and formula diffs are less portable |
+| Cost | Free | Free | Built with local tools and a free Google account with no paid subscriptions |
 
 ### 8.3 My selection
 
-**Selected:** code-based / low-code
+**Selected:** code-based
 
 <!-- At least 40 words: why, for THIS feature, from the evidence above. Write below this line -->
+I select the code-based implementation for this inventory check feature even though it took more time overall in §8.1 (including the 37-minute post-review fix window for findings #2 and #1) while both builds achieved 8/8 PASS on T1–T8. For this feature, code gives deterministic control over edge cases, clear separation of validation and logic, and versioned tests in git that are easier to audit and maintain than spreadsheet formulas.
 
 ---
 
@@ -510,19 +514,20 @@ Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table 
 
 | | |
 | --- | --- |
-| Confirmed defects | |
-| Fixes | |
-| Remaining limitations | |
-| Residual security risks | |
+| Confirmed defects | Findings #1 (empty item/sku not rejected as `data_error`), #2 (null entry throwing TypeError), #3 (missing whitespace/case and duplicate-SKU tests), #5 (no standalone tests for -1, 0, or 10001), and #6 (SKU-999 and SKU-900 sample rows inside inventory.js) |
+| Fixes | Fixed #2 (`1fa9f64`) so malformed catalog entries return `data_error`, and fixed #1 (`a3eaa79`) to reject empty sku or item with regression tests (12/12 passing) |
+| Remaining limitations | No separate tests for case/whitespace, duplicate SKUs, or -1/0/10001; sample/edge records remain in inventory.js; .xlsx export was not verified in Excel |
+| Residual security risks | Finding #4 (plausible DOM assumption if HTML changes) and Sharing with Agent visibility/edit exposure if a browser agent has access to the sheet |
 
 ### 9.2 Release decision
 
-**Decision:** Ready / Ready with conditions / Not ready
+**Decision:** Ready with conditions
 
 <!-- Keep one answer above. Ready is not allowed while a code-based case in section 5 is FAIL.
      Then at least 30 words: why, naming the findings or test cases it rests on. -->
 
 <!-- Write your justification below this line -->
+I choose Ready with conditions because both builds pass 8/8 cases in T1–T8 and findings #1 and #2 are fixed and re-tested, but test coverage gaps (#3, #5), catalog sample rows (#6), unverified DOM assumption (#4), and unchecked Excel export remain.
 
 ---
 
@@ -535,8 +540,10 @@ Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table 
      confirmed by T5). It also claimed the counter could go negative; T7 showed it cannot." -->
 
 <!-- Write your reflection below this line -->
+Working on SIS 06 showed me that AI speeds up drafting and formula setup, but checking claims by hand and running commands is essential. During the code review, the assistant marked findings as confirmed by inspection, so I verified them myself with tests and grep, which showed #3, #5, and #6 were real gaps while #4 remained plausible. Fixing #2 so malformed catalog entries return `data_error` instead of throwing a TypeError prevented crashes, and testing SKU-404 with [null] showed the fix is broader than the happy path because any corrupted catalog entry triggers `data_error`. In the Google Sheets version, basic stock checks worked quickly, yet edge cases, restricted access, and sharing permissions needed careful manual checks, and I also did not open or verify the exported spreadsheet file in Excel. Overall, AI is useful for generating drafts and comparisons, while reading diffs, running automated and manual tests, and checking boundary conditions stay my responsibility as the developer.
 
-**Next improvement:**
+
+**Next improvement:** Add dedicated unit tests for whitespace/case normalization, duplicate SKUs, and individual boundary values (`-1`, `0`, `10001`), separate test/edge fixtures from the catalog data, and verify the `.xlsx` export in a spreadsheet client.
 
 ---
 
