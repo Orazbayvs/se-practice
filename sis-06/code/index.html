@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Check fictional campus inventory and get a reorder recommendation.">
+    <title>StockCheck — Campus Inventory</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <main class="app">
+      <header class="page-header">
+        <p class="eyebrow">Campus supply cupboard</p>
+        <h1>StockCheck</h1>
+        <p>Look up a SKU to check stock and get a reorder recommendation.</p>
+      </header>
+
+      <section class="panel" aria-labelledby="lookup-heading">
+        <h2 id="lookup-heading">Check an item</h2>
+        <form id="inventory-form">
+          <label for="sku">SKU</label>
+          <input
+            id="sku"
+            name="sku"
+            type="text"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            aria-describedby="sku-help"
+          >
+          <p id="sku-help" class="help-text">Use the format SKU-###, for example SKU-100.</p>
+          <button type="submit">Check stock</button>
+        </form>
+      </section>
+
+      <section id="result" class="result-region" aria-live="polite" aria-atomic="true"></section>
+
+      <details class="catalog">
+        <summary>Fictional inventory catalog</summary>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">SKU</th>
+                <th scope="col">Item</th>
+                <th scope="col">On hand</th>
+                <th scope="col">Reorder point</th>
+                <th scope="col">Target stock</th>
+              </tr>
+            </thead>
+            <tbody id="catalog-rows"></tbody>
+          </table>
+        </div>
+      </details>
+    </main>
+  </body>
+</html>
