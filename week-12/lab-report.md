@@ -210,22 +210,22 @@ phone width: the layout uses Tailwind's responsive grid (`sm:grid-cols-2`, `lg:g
 
 | | |
 | --- | --- |
-| Builder | |
-| Plan (must be a free one: say so) | |
-| Built-in AI used (`no`, or `yes` and for what) | |
-| Export (what is in `lowcode/`) | |
+| Builder | Google Sheets (a spreadsheet with formulas as the low-code build; README §11 FAQ allows it) |
+| Plan (must be a free one: say so) | free personal Google account, no paid plan, no Workspace subscription |
+| Built-in AI used (`no`, or `yes` and for what) | no — the Gemini offer in Sheets was not used. The formulas were proposed by an external assistant, Claude (Claude Opus 5.5), and typed and tested by me (disclosed in `AI_USAGE.md`) |
+| Export (what is in `lowcode/`) | `lowcode/formulas.md`: both sheets cell by cell with every formula; `lowcode/Week12_Smart_Campus.xlsx`: the File → Download → .xlsx export |
 
 ### 5.2 The configuration
 
 | | |
 | --- | --- |
-| Start-time control | |
-| Duration control | |
-| Room-status control | |
-| Current-time control | |
-| Bookings data (where B1 and B2 live) | |
-| Availability workflow (the rules, in order) | |
-| Expressions or scripts (paste each one) | |
+| Start-time control | cell `Check!B2`, a time typed as HH:MM; `C2` turns it into minutes, -1 if it is not a time |
+| Duration control | cell `Check!B3`, a number; `C3` gives the end in minutes, or -1 if B3 is not a whole number above 0 |
+| Room-status control | checkbox in `Check!B4` (Insert → Checkbox), FALSE = not blocked |
+| Current-time control | cell `Check!B5`, 09:00 for every case; `C5` in minutes |
+| Bookings data (where B1 and B2 live) | separate sheet `Bookings`: B1 10:00–11:00 and B2 14:00–15:00 with start/end minutes (D, E) and a label (F); the formulas only read it, nothing writes to it |
+| Availability workflow (the rules, in order) | one `IFS` in `Check!B8` in the order of README §3.3: invalid_time → past_time → too_long → room_blocked → overlap (`SUMPRODUCT` with start < booking end and end > booking start) → available; `B7` = (B8 = "available"); `B9` = message per code (`SWITCH`) |
+| Expressions or scripts (paste each one) | all formulas are in `lowcode/formulas.md`. B8: `=IFS(OR(C2<0,C5<0,C3<0,C3>1440),"invalid_time",C2<=C5,"past_time",B3>120,"too_long",B4=TRUE,"room_blocked",SUMPRODUCT((Bookings!D2:D3<C3)*(Bookings!E2:E3>C2))>0,"overlap",TRUE,"available")`; C2: `=IF(ISNUMBER(B2),ROUND(MOD(B2,1)*1440),-1)`; C3: `=IFERROR(IF(AND(ISNUMBER(B3),B3=INT(B3),B3>0),C2+B3,-1),-1)`; C5: `=IF(ISNUMBER(B5),ROUND(MOD(B5,1)*1440),-1)`; B7: `=B8="available"`; B9: the `SWITCH` in `lowcode/formulas.md` |
 
 ### 5.3 What the builder cannot implement
 
@@ -234,11 +234,15 @@ One row per requirement it could not meet, and what you did instead. If it met t
 
 | Requirement | What I did instead |
 | --- | --- |
-| | |
+| Automated tests (README Part 5, the code build has a Vitest suite) | Sheets has no test runner: T1–T8 were run by hand by changing B2–B5 and reading B7–B9 |
+| SC6 for a bad start time: one clear message per code | B9 has one message per reason code, so an invalid start shows the duration message "Enter a duration from 1 to 120 minutes."; I kept it and note it here |
+| SC5 "without changing existing bookings" as a guarantee | the formulas never write to `Bookings`, but anyone with edit access can type over a booking or a formula; the file is private (Restricted) and I did not add sheet protection |
+| A separate form with a Check button | the user edits the input cells directly and the result recalculates at once; there is no submit step |
 
 ### 5.4 Incomplete, mocked or simulated
 
 <!-- Name every part of the low-code build that is not real. "None" only if true. Write below this line -->
+No result is mocked or typed in by hand: every value in B7–B9 is a live formula result. The room, B1, B2 and the 09:00 "now" are fixed fictional data by design of the contract, not a simulation of a real system. The only stand-in is the "form": the input cells B2–B5 play its role.
 
 ---
 
@@ -249,14 +253,14 @@ One row per requirement it could not meet, and what you did instead. If it met t
 
 | ID | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| T1 | 11:30, 60 min | Available · `available` | | | | |
-| T2 | 10:30, 60 min | Unavailable · `overlap` | | | | |
-| T3 | 11:30, 60 min, blocked = yes | Unavailable · `room_blocked` | | | | |
-| T4 | 11:30, 0 min | validation error · `invalid_time` | | | | |
-| T5 | 11:30, 121 min | validation error · `too_long` | | | | |
-| T6 | 08:00, 30 min | validation error · `past_time` | | | | |
-| T7 | 13:00, 60 min (ends when B2 starts) | Available · `available` | | | | |
-| T8 | run T1–T7, then look at the bookings | still exactly B1 and B2 · `unchanged` | | | | |
+| T1 | 11:30, 60 min | Available · `available` | Available · `available` · "Room A-101 is available 11:30-12:30." | PASS | TRUE · `available` · "Room A-101 is available 11:30-12:30." | PASS |
+| T2 | 10:30, 60 min | Unavailable · `overlap` | Unavailable · `overlap` · "Overlaps the booking 10:00-11:00." | PASS | FALSE · `overlap` · "Overlaps the booking 10:00-11:00." | PASS |
+| T3 | 11:30, 60 min, blocked = yes | Unavailable · `room_blocked` | Unavailable · `room_blocked` · "Room A-101 is blocked." | PASS | FALSE · `room_blocked` · "Room A-101 is blocked." | PASS |
+| T4 | 11:30, 0 min | validation error · `invalid_time` | Unavailable · `invalid_time` · "Enter a duration from 1 to 120 minutes." | PASS | FALSE · `invalid_time` · "Enter a duration from 1 to 120 minutes." | PASS |
+| T5 | 11:30, 121 min | validation error · `too_long` | Unavailable · `too_long` · "A booking can last at most 120 minutes." | PASS | FALSE · `too_long` · "A booking can last at most 120 minutes." (`evidence/lowcode-too-long.png`) | PASS |
+| T6 | 08:00, 30 min | validation error · `past_time` | Unavailable · `past_time` · "Choose a start time later than now." | PASS | FALSE · `past_time` · "Choose a start time later than now." | PASS |
+| T7 | 13:00, 60 min (ends when B2 starts) | Available · `available` | Available · `available` · "Room A-101 is available 13:00-14:00." | PASS | TRUE · `available` · "Room A-101 is available 13:00-14:00." (`evidence/lowcode-form.png`) | PASS |
+| T8 | run T1–T7, then look at the bookings | still exactly B1 and B2 · `unchanged` | after T1–T7 the Existing bookings list still shows only B1 10:00-11:00 and B2 14:00-15:00 · `unchanged` | PASS | after T1–T7 the `Bookings` sheet still holds only B1 10:00-11:00 and B2 14:00-15:00 · `unchanged` (`evidence/lowcode-bookings.png`) | PASS |
 
 ---
 
@@ -268,25 +272,27 @@ Whole minutes, timed as you went.
 
 | Phase | Code-based | Low-code |
 | --- | --- | --- |
-| Setup | | |
-| Implementation | | |
-| Debugging | | |
-| Testing | | |
+| Setup | 8 | 15 |
+| Implementation | 7 | 9 |
+| Debugging | 0 | 2 |
+| Testing | 21 | 7 |
+
+How the minutes were obtained: code-based — not timed with a clock, but read from timestamps: setup 14:15 (Part 0 started) → 14:22:47 (baseline commit); implementation 14:26:36 (contract commit, prompt sent) → before 14:33:06 (first screenshot of the new page); testing 14:38:37 (code-build commit) → 14:59 (my T1–T8 results sent); no fixes were needed, so debugging 0. Low-code — setup timed with the clock, 15:02–15:17; implementation, debugging (a `#ERROR!` after I typed into B9 over the old formula) and testing are my estimates, together 18 minutes of the 21 between 15:17 and the last screenshot at 15:38.
 
 ### 7.2 Results
 
 | | Code-based | Low-code |
 | --- | --- | --- |
-| Acceptance tests passed (`N/8`, as in §6) | | |
-| Unresolved defects (a number) | | |
+| Acceptance tests passed (`N/8`, as in §6) | 8/8 | 8/8 |
+| Unresolved defects (a number) | 0 | 0 |
 
 ### 7.3 Review, export and version control
 
 | | Code-based | Low-code |
 | --- | --- | --- |
-| How a change is reviewed | | |
-| How it is exported | | |
-| How it is version-controlled | | |
+| How a change is reviewed | a `git diff` on the `week-12` branch, the pull request on GitHub, and `npx vitest run` + lint + typecheck + build before accepting | no diff or pull request: I can only look at the cells and at File → Version history, which shows who edited when but no reviewable line-by-line diff of formulas |
+| How it is exported | it is already plain source files in `week-12/app/`; `npm run build` produces a static `dist/` | File → Download → .xlsx / .csv / .pdf; the formulas copied by hand into `lowcode/formulas.md` |
+| How it is version-controlled | git: every change is a commit on `week-12` (baseline `9372df7`, code build `2a3f9fd`) | Google's own version history inside the file; the export in `lowcode/` is a snapshot that git keeps, but edits in Sheets do not reach git by themselves |
 
 ### 7.4 Measured or impression
 
