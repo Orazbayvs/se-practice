@@ -1,8 +1,8 @@
 # SIS #06 — Report
 
-**Name:**
-**Group:**
-**Date:**
+**Name:** Orazbay Koibagar
+**Group:** [CSCI-2208] Software Engineering - Fall 2026
+**Date:** 5.12.26
 
 Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
 grader find your answers by them. You can add rows to any table, but never remove its header.
@@ -13,14 +13,14 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | | |
 | --- | --- |
-| Application (name, and what it does in one line) | StockCheck — looks up fictional campus inventory and recommends replenishment. |
+| Application (name, and what it does in one line) | StockCheck — looks up fictional store inventory and recommends replenishment. |
 | The feature (one line) | Look up one SKU and return its stock status, reason code, and recommended order quantity. |
 | Starting version (`new`, or the commit hash of the unchanged starting version) | new |
 | Code-based stack (language, framework) | JavaScript ES modules, HTML and CSS; no framework. |
 | Low-code platform and plan | Google Sheets (free Google account). |
 | Assistant (tool) | Copilot SDK in VS Code. |
 | Exact model (with its version, or `not displayed`) | not displayed |
-| Environment (OS, browser, editor, runtime versions) | macOS; VS Code; Node.js v22.23.4; Python 3.14.6; browser to record during the demo. |
+| Environment (OS, browser, editor, runtime versions) | macOS; Safari; VS Code; Node.js v22.23.4; Python 3.14.6. |
 
 ---
 
