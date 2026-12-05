@@ -14,7 +14,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 | | |
 | --- | --- |
 | Starting point (`week-11`, `week-10`, `week-08` or `new`) | `week-11` |
-| Baseline commit — Part 1, step 5 | |
+| Baseline commit — Part 1, step 5 | `9372df7` |
 | Code-based stack (language, framework, test runner) | TypeScript 5, React 18, Vite 5, Tailwind CSS 3; Vitest 2.1.9 |
 | Low-code builder | Google Sheets (free Google account), formulas on one sheet, bookings on a separate sheet |
 | Assistant (tool) | Claude (claude.ai desktop app, linked to my Mac) |
@@ -67,6 +67,7 @@ The screenshot shows the baseline app running on http://localhost:5173 with "Roo
 ### 3.1 The user story
 
 <!-- One story both builds share: As a ..., I want ..., so that ... -->
+As a student, I want to check Room A-101 by entering a start time and duration in minutes, so that I immediately know if the slot is free or why it is unavailable.
 
 ### 3.2 SC1–SC6, for both builds
 
@@ -74,25 +75,25 @@ How each build will **show** the criterion: the field, the message, the rule.
 
 | ID | Criterion (the deck's) | Code-based build | Low-code build |
 | --- | --- | --- | --- |
-| SC1 | Start time must be in the future. | | |
-| SC2 | Duration must be greater than zero and at most 120 minutes. | | |
-| SC3 | Overlapping bookings are unavailable. | | |
-| SC4 | Blocked room is unavailable. | | |
-| SC5 | Display a clear decision without changing existing bookings. | | |
-| SC6 | Invalid input receives understandable feedback. | | |
+| SC1 | Start time must be in the future. | Rule 2 in `app/src/contract/rules.ts`: `start <= now` gives `past_time`; the page shows Unavailable, the code and "Choose a start time later than now." | Rule 2 in the `reasonCode` formula on sheet `Check`: start (B2) not after now (B5) gives `past_time` and the same message in B9 |
+| SC2 | Duration must be greater than zero and at most 120 minutes. | `app/src/contract/validation.ts`: a duration that is empty, not a whole number or ≤ 0, or an end after 24:00 gives `invalid_time`; rule 3 in `rules.ts`: more than 120 minutes gives `too_long` | Formula branches: `durationMinutes` (B3) not a whole number or ≤ 0, or end after 24:00 → `invalid_time`; B3 > 120 → `too_long` |
+| SC3 | Overlapping bookings are unavailable. | Rule 5 in `rules.ts`: `start < booking.end && end > booking.start` against B1 and B2 gives `overlap` and "Overlaps the booking 10:00-11:00"; touching ends do not overlap | `COUNTIFS` over sheet `Bookings` with the same two comparisons → `overlap`; the message names the booking |
+| SC4 | Blocked room is unavailable. | A "Room blocked" checkbox (`roomBlocked`); rule 4 gives `room_blocked` and "Room A-101 is blocked." | A checkbox in B4 (`roomBlocked`); branch 4 of the formula → `room_blocked` |
+| SC5 | Display a clear decision without changing existing bookings. | A result box shows Available / Unavailable (`isAvailable`), the `reasonCode` and the `message`; B1 and B2 are a read-only constant listed under "Existing bookings", never changed by a check | Output cells B7 (`isAvailable`), B8 (`reasonCode`), B9 (`message`); B1 and B2 sit on a separate sheet `Bookings` that the formulas only read, so a check never adds or changes a row |
+| SC6 | Invalid input receives understandable feedback. | Invalid or empty duration/start shows `invalid_time` and "Enter a duration from 1 to 120 minutes." (or "Enter a start time HH:MM.") as plain text, never `innerHTML` | Invalid or empty input in B2/B3 gives `invalid_time` and the same message text in B9; cells show plain text |
 
 ### 3.3 Inputs and outputs
 
 | Field | Type and allowed values | Code-based control or value | Low-code control or value |
 | --- | --- | --- | --- |
-| `start` | | | |
-| `durationMinutes` | | | |
-| `roomBlocked` | | | |
-| `now` | | | |
-| `bookings` | | | |
-| `isAvailable` | | | |
-| `reasonCode` | | | |
-| `message` | | | |
+| `start` | time `HH:MM`, the same day | time input `<input type="time" id="start">` | cell `Check!B2`, text `HH:MM` (data validation: time) |
+| `durationMinutes` | whole number of minutes; valid 1–120 (0, >120, non-numbers are tested) | number input `<input type="number" id="durationMinutes" step="1">` | cell `Check!B3`, number |
+| `roomBlocked` | yes / no | checkbox `roomBlocked`, unchecked by default | checkbox in `Check!B4`, FALSE by default |
+| `now` | time `HH:MM`; 09:00 in the tests | `<input type="time" id="now">`, default 09:00 | cell `Check!B5`, 09:00 |
+| `bookings` | fixed list: B1 10:00-11:00, B2 14:00-15:00; never changed by a check | read-only constant `BOOKINGS` in `app/src/contract/data.ts`, listed on the page | sheet `Bookings`, rows B1 and B2 (id, start, end); formulas only read it |
+| `isAvailable` | true / false | result box: "Available" (green) or "Unavailable" (red), from `result.isAvailable` | cell `Check!B7`, TRUE / FALSE formula |
+| `reasonCode` | one of `invalid_time`, `past_time`, `too_long`, `room_blocked`, `overlap`, `available` | shown as text under the status, from `result.reasonCode` | cell `Check!B8`, `IFS` formula in the order of README §3.3 |
+| `message` | a clear sentence for the student | paragraph under the code, plain text, from `result.message` | cell `Check!B9`, text formula per code |
 
 ---
 
@@ -189,14 +190,14 @@ One row per requirement it could not meet, and what you did instead. If it met t
 
 | ID | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| T1 | | | | | | |
-| T2 | | | | | | |
-| T3 | | | | | | |
-| T4 | | | | | | |
-| T5 | | | | | | |
-| T6 | | | | | | |
-| T7 | | | | | | |
-| T8 | | | | | | |
+| T1 | 11:30, 60 min | Available · `available` | | | | |
+| T2 | 10:30, 60 min | Unavailable · `overlap` | | | | |
+| T3 | 11:30, 60 min, blocked = yes | Unavailable · `room_blocked` | | | | |
+| T4 | 11:30, 0 min | validation error · `invalid_time` | | | | |
+| T5 | 11:30, 121 min | validation error · `too_long` | | | | |
+| T6 | 08:00, 30 min | validation error · `past_time` | | | | |
+| T7 | 13:00, 60 min (ends when B2 starts) | Available · `available` | | | | |
+| T8 | run T1–T7, then look at the bookings | still exactly B1 and B2 · `unchanged` | | | | |
 
 ---
 
