@@ -15,6 +15,15 @@ export function validateInventoryRecord(record) {
     return false;
   }
 
+  if (
+    typeof record.sku !== "string" ||
+    !record.sku.trim() ||
+    typeof record.item !== "string" ||
+    !record.item.trim()
+  ) {
+    return false;
+  }
+
   const quantities = [record.onHand, record.reorderPoint, record.targetStock];
   const validQuantities = quantities.every(
     (quantity) =>

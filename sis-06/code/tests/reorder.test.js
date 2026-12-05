@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { inventory } from "../inventory.js";
 import { checkInventory } from "../logic.js";
+import { validateInventoryRecord } from "../validation.js";
 
 test("T1: an item above its reorder point is in stock", () => {
   assert.deepEqual(checkInventory("SKU-100"), {
@@ -65,4 +66,19 @@ test("valid quantities at the upper limit are accepted", () => {
   const result = checkInventory("SKU-999");
   assert.equal(result.reasonCode, "in_stock");
   assert.equal(result.onHand, 10_000);
+});
+
+test("a malformed catalog entry returns a data error instead of throwing", () => {
+  assert.deepEqual(checkInventory("SKU-100", [null]), {
+    reasonCode: "data_error",
+    message: "Inventory data for SKU-100 is invalid.",
+  });
+});
+
+test("inventory record validation rejects an empty SKU", () => {
+  assert.equal(validateInventoryRecord({ ...inventory[0], sku: "" }), false);
+});
+
+test("inventory record validation rejects a non-string item label", () => {
+  assert.equal(validateInventoryRecord({ ...inventory[0], item: null }), false);
 });
