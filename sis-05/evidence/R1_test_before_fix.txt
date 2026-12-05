@@ -1,0 +1,56 @@
+
+ RUN  v2.1.9 .../project
+
+ ❯ src/booking.rules.test.ts (2 tests | 2 failed) 3ms
+   × R1 a past request in a blocked room reports each reason with the code of its rule 3ms
+     → expected undefined to deeply equal [ { code: 'past_time', …(1) }, …(1) ]
+   × R1 the decision, its reason code and the reason texts come from the same findings 0ms
+     → expected undefined to be defined
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/booking.rules.test.ts > R1 a past request in a blocked room reports each reason with the code of its rule
+AssertionError: expected undefined to deeply equal [ { code: 'past_time', …(1) }, …(1) ]
+
+- Expected: 
+Array [
+  Object {
+    "code": "past_time",
+    "message": "Start time must be after the current time.",
+  },
+  Object {
+    "code": "room_blocked",
+    "message": "This room is currently blocked and cannot be booked.",
+  },
+]
+
++ Received: 
+undefined
+
+ ❯ src/booking.rules.test.ts:17:32
+     15| test('R1 a past request in a blocked room reports each reason with the…
+     16|   const request = { start: 600, end: 660, now: 700, blocked: true, boo…
+     17|   expect(getFindings(request)).toEqual([
+       |                                ^
+     18|     { code: 'past_time', message: 'Start time must be after the curren…
+     19|     { code: 'room_blocked', message: 'This room is currently blocked a…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/booking.rules.test.ts > R1 the decision, its reason code and the reason texts come from the same findings
+AssertionError: expected undefined to be defined
+ ❯ src/booking.rules.test.ts:35:30
+     33|             const request = { start, end, now, blocked, bookings };
+     34|             const findings = getFindings(request);
+     35|             expect(findings).toBeDefined();
+       |                              ^
+     36|             if (!findings) return;
+     37|             expect(findings[0]?.code ?? 'available').toBe(booking.avai…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  11:01:34
+   Duration  126ms (transform 24ms, setup 0ms, collect 16ms, tests 3ms, environment 0ms, prepare 40ms)
+

@@ -1,0 +1,40 @@
+$ npm test && npm run lint && npm run typecheck && npm run build
+
+> vite-react-typescript-starter@0.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 .../project
+
+ ✓ src/booking.test.ts (21 tests) 2ms
+ ✓ src/explain.test.ts (14 tests) 55ms
+
+ Test Files  2 passed (2)
+      Tests  35 passed (35)
+   Start at  11:02:21
+   Duration  199ms (transform 48ms, setup 0ms, collect 66ms, tests 58ms, environment 0ms, prepare 84ms)
+
+
+> vite-react-typescript-starter@0.0.0 lint
+> eslint .
+
+
+> vite-react-typescript-starter@0.0.0 typecheck
+> tsc --noEmit -p tsconfig.app.json
+
+
+> vite-react-typescript-starter@0.0.0 build
+> vite build
+
+vite v5.4.8 building for production...
+transforming...
+Browserslist: caniuse-lite is outdated. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✓ 1572 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.71 kB │ gzip:  0.39 kB
+dist/assets/index-M0WXTVkJ.css   14.21 kB │ gzip:  3.41 kB
+dist/assets/index-cXFD_6On.js   162.45 kB │ gzip: 51.70 kB
+✓ built in 693ms

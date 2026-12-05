@@ -1,0 +1,17 @@
+$ npm test
+
+> vite-react-typescript-starter@0.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 /sessions/rcw-017vfdang8p9ksjnamkkmygh/run
+
+ ✓ src/booking.test.ts (21 tests) 3ms
+ ✓ src/explain.test.ts (14 tests) 57ms
+
+ Test Files  2 passed (2)
+      Tests  35 passed (35)
+   Start at  12:31:13
+   Duration  223ms (transform 54ms, setup 0ms, collect 71ms, tests 59ms, environment 0ms, prepare 108ms)
+
+exit=0

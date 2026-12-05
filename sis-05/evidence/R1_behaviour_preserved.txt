@@ -1,0 +1,35 @@
+# Behaviour-preservation check for R1 (scratch, not committed as a test).
+# booking_old.ts = sis-05/project/src/booking.ts at 476377c (before R1); booking.ts = after R1.
+# The scratch test file:
+import { expect, test } from 'vitest';
+import * as oldB from './booking_old';
+import * as newB from './booking';
+test('old and new booking.ts agree on every grid input', () => {
+  const times = [-10, 0, 1, 539, 540, 541, 600, 630, 660, 661, 720, 780, 781, 800, 1380, 1439, 1440, 1441, Number.NaN, Infinity];
+  const nows = [-1, 0, 540, 600, 660, 1440, Number.NaN];
+  const sets = [[], [{ start: 600, end: 660, title: 'A' }], [{ start: 600, end: 660 }, { start: 700, end: 760, title: 'B' }, { start: 760, end: 600 }]];
+  let n = 0;
+  for (const start of times) for (const end of times) for (const now of nows) for (const blocked of [false, true]) for (const bookings of sets) {
+    const r = { start, end, now, blocked, bookings };
+    expect(newB.availabilityReason(r)).toBe(oldB.availabilityReason(r));
+    expect(newB.canBook(r)).toBe(oldB.canBook(r));
+    expect(newB.getBookingReasons(r)).toEqual(oldB.getBookingReasons(r));
+    n++;
+  }
+  console.log('compared inputs:', n);
+});
+
+$ npx vitest run src/equiv.scratch.test.ts
+
+ RUN  v2.1.9 .../project
+
+ ✓ src/equiv.scratch.test.ts (1 test) 181ms
+stdout | src/equiv.scratch.test.ts > old and new booking.ts agree on every grid input
+compared inputs: 16800
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  11:08:51
+   Duration  333ms (transform 26ms, setup 0ms, collect 21ms, tests 181ms, environment 0ms, prepare 57ms)
+

@@ -1,0 +1,10 @@
+
+ RUN  v2.1.9 .../project
+
+ ✓ src/booking.rules.test.ts (2 tests) 39ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  11:01:49
+   Duration  156ms (transform 22ms, setup 0ms, collect 16ms, tests 39ms, environment 0ms, prepare 33ms)
+
