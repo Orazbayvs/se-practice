@@ -1,0 +1,3 @@
+Attached: week-12/README.md §3 (the contract) and week-12/lab-report.md §6 (T1–T8 on both builds), §7 (minutes, results, versioning) and §8 (the security checklist).
+
+Compare these code-based and low-code implementations against the same requirements and test evidence. Assess correctness, maintainability, portability, cost, and security. Identify unsupported assumptions. For each risk, provide the observable evidence needed to verify it. Do not treat a platform as secure merely because it is low-code.

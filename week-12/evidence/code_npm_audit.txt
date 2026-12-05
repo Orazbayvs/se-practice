@@ -1,0 +1,13 @@
+$ npm audit --omit=dev
+found 0 vulnerabilities
+exit=0
+
+$ npm audit
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+exit=1
+24 vulnerabilities (2 low, 7 moderate, 12 high, 3 critical)

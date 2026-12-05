@@ -1,0 +1,3 @@
+Contract: week-12/README.md §3 (fixed data, inputs and outputs, the six rules and reason codes, SC1–SC6, T1–T8). Project: week-12/app.
+
+Act as a software engineering assistant. Implement the Smart Campus availability contract in my React + TypeScript project (Vite, Vitest) in week-12/app on my computer. Keep all six acceptance criteria unchanged. Use fictional data only. Separate deterministic booking rules from presentation. Explain limitations and provide tests. Do not invent successful test results.
