@@ -24,7 +24,7 @@ no change afterwards:** yes — according to the assistant's log (git status emp
 Neither: Claude did not load it by itself; it read `project/AGENTS.md` from disk with `cat` when asked (the same as pasting it).
 
 **The weaknesses, the labels, the scores, the decisions and the reflection are my own judgement,
-written by me:** partly — the weaknesses, labels and scores were drafted with Claude and Codex and reviewed by me; the final §4.3, §9.2 and §10 are written by me without AI
+written by me:** partly — the finding labels in §5.2 were first proposed with Codex and then checked and kept by me; the final texts of the weaknesses (§2.4), the risk register and top two (§6.1, §6.2), the safeguards (§9.1), the pattern decision (§4.3), the release decision (§9.2) and the reflection (§10) are written by me without AI, replacing the earlier AI drafts
 
 **Every output in report.md was pasted from a real run, unedited:** yes — from the assistants' real runs saved in evidence/; I also re-ran npm ci, test, lint, typecheck and build myself and they passed
 

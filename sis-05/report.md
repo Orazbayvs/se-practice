@@ -83,12 +83,12 @@ it) or `assumption` (not yet shown).
 
 | # | Weakness or missing check | Evidence | Kind |
 | --- | --- | --- | --- |
-| 1 | The booking rules are implemented twice: texts in `getUnavailabilityReasons`, the code in `availabilityReason` | `project/src/booking.ts` 17–61 and 79–107; `App.tsx` 80–82 takes the decision from one and the reasons from the other | fact |
-| 2 | After a change to only one of the two copies, the decision and its explanation can disagree | follows from row 1; no disagreeing input found in the inspected examples | assumption |
-| 3 | The UI handlers in `App.tsx` (`handleCheck`, `handleExplain`, `handleReset`) have no automated tests | `ls project/src` shows only `booking.test.ts` and `explain.test.ts`; `vite.config.ts` has no `test` block; no DOM test library in `package.json` | fact |
-| 4 | A regression in those handlers may go unnoticed by the existing test suite | follows from row 3; not demonstrated | assumption |
-| 5 | The saved audit reports vulnerabilities in dev dependencies | `evidence/baseline_npm_audit.txt`: 24 (2 critical); `evidence/baseline_npm_audit_--omit=dev.txt`: 0 for runtime | fact |
-| 6 | If their exploitation conditions are met, they could affect the developer machine or CI | follows from row 5; exploitation not tested | assumption |
+| 1 | I noticed booking rules appear twice: text reasons sit in `getUnavailabilityReasons`, while validation code sits in `availabilityReason` | `project/src/booking.ts` 17–61 and 79–107; `App.tsx` 80–82 reads decision from one and reasons from the other | fact |
+| 2 | Because of that split, editing only one copy during changes can make the decision contradict its explanation | follows from row 1; I have not found a conflicting input in the inspected examples yet | assumption |
+| 3 | UI event handlers in `App.tsx` (`handleCheck`, `handleExplain`, `handleReset`) have no automated test coverage at all | `ls project/src` shows only `booking.test.ts` and `explain.test.ts`; `vite.config.ts` has no `test` configuration block; no DOM test library in `package.json` | fact |
+| 4 | A regression inside those UI handlers could slip past existing tests without triggering any failure | follows from row 3; I have not demonstrated a broken handler behavior yet | assumption |
+| 5 | The baseline audit report flags security vulnerabilities inside development dependencies rather than runtime packages | `evidence/baseline_npm_audit.txt`: 24 vulnerabilities (2 critical); `evidence/baseline_npm_audit_--omit=dev.txt`: 0 for runtime | fact |
+| 6 | If exploit conditions are met in practice, those dev flaws could affect a developer workstation or CI runner | follows from row 5; I have not tested exploitation in this environment | assumption |
 
 ### 2.5 Acceptance criteria
 
@@ -530,11 +530,11 @@ At least five risks, at least two `confirmed`. **Component:** a path in `project
 
 | ID | Category | Cause → event → consequence | Component | Evidence | Status | L | I | Score | Mitigation | Owner | Verification plan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| R1 | maintainability | Rules duplicated in two functions → only one copy is changed → the decision and its explanation contradict each other | `project/src/booking.ts` 17–61, 79–107 | finding 1 (§5.2): the duplication, opened in the file | confirmed | 2 | 2 | 4 | Extract one rule-evaluation function that gives both the code and the texts | me | A test that requires code and texts from one source fails first, then passes; all old tests still pass |
-| R2 | correctness | Explain is offered for invalid input → the request is rejected by the input validator → an extra, confusing error | `project/src/App.tsx` 64–69, 305; `project/src/explain.ts` 108–116 | finding 2 (§5.2), confirmed by reading the code | confirmed | 3 | 1 | 3 | Give the invalid-format result the `invalid_time` code, or hide Explain for it | me | Unit test on the check logic with an empty time; manual check in `npm run dev` |
-| R3 | correctness | No tests for the App handlers → a state-handling bug passes the checks → the page behaves wrongly | `missing: component tests for project/src/App.tsx handlers` | finding 4 (§5.2): coverage gap | confirmed | 2 | 2 | 4 | Add a DOM test setup (reviewed dependency) or move handler logic into tested pure functions | me | New tests fail when a handler is broken on purpose |
-| R4 | dependency | Vulnerable dev dependencies → exploitation under suitable conditions → damage to the developer or CI environment | `project/package-lock.json` (vitest 2.1.9 → tinypool 1.1.1; vite 5.4.8 → esbuild 0.21.5) | finding 5 (§5.2): `evidence/baseline_npm_audit.txt` 24 vulnerabilities, 2 critical; runtime 0 | confirmed | 2 | 3 | 6 | Propose a dependency update as a separate diff for review first | me | `npm audit` before/after; all checks still pass |
-| R5 | agent operations | README without commands → a developer or agent guesses the order of steps → install and check errors | `project/README.md` | finding 7 (§5.2) | confirmed | 2 | 1 | 2 | Add setup and check commands to the README | me | Follow the README alone in a clean copy |
+| R1 | maintainability | Booking logic is duplicated in two functions → a maintainer updates only one copy → the displayed reason contradicts the booking result | `project/src/booking.ts` 17–61, 79–107 | finding 1 (§5.2): inspected both functions directly inside `project/src/booking.ts` | confirmed | 2 | 2 | 4 | Merge both copies into one evaluator returning both code and messages | me | Write a failing test expecting single-source output, apply fix, run all tests |
+| R2 | correctness | Explain stays visible on invalid input → user clicks Explain despite invalid input → validator rejects it and shows extra confusing error (L=3 from frequent empty/bad times, I=1 since only minor UI confusion occurs) | `project/src/App.tsx` 64–69, 305; `project/src/explain.ts` 108–116 | finding 2 (§5.2): traced invalid input flow across `App.tsx` and `explain.ts` | confirmed | 3 | 1 | 3 | Return `invalid_time` status code on bad input or hide Explain when invalid | me | Add unit test with empty time string and check behavior in `npm run dev` |
+| R3 | correctness | App handlers have zero automated tests → a state bug slips past checks → interactive page state updates behave wrongly | `missing: component tests for project/src/App.tsx handlers` | finding 4 (§5.2): confirmed no DOM test library or handler tests exist | confirmed | 2 | 2 | 4 | Add DOM test setup or extract handler logic into pure unit-tested functions | me | Break one handler state update intentionally and confirm new test fails |
+| R4 | dependency | Dev dependencies contain known advisories → exploit conditions occur during build/test → developer machine or CI environment is impacted | `project/package-lock.json` (vitest 2.1.9 → tinypool 1.1.1; vite 5.4.8 → esbuild 0.21.5) | finding 5 (§5.2): `evidence/baseline_npm_audit.txt` shows 24 issues (2 critical), runtime 0 | confirmed | 2 | 3 | 6 | Prepare dependency upgrade as a separate review diff before merging anything | me | Run `npm audit` before and after upgrade and verify all checks pass |
+| R5 | agent operations | README lacks setup and check commands → developer or agent guesses step order → install or verification commands fail | `project/README.md` | finding 7 (§5.2): checked `project/README.md` and found setup/test commands missing | confirmed | 2 | 1 | 2 | Add exact install, lint, typecheck, test, and build commands to README | me | Follow updated README steps from scratch in a clean project copy |
 
 ### 6.2 The top two for action
 
@@ -542,8 +542,8 @@ Two confirmed risks, highest score first, each with the evidence that justifies 
 
 Scores are for the version before the fixes.
 
-1. **R4** — score 6, the highest in the register: the saved baseline audit (`evidence/baseline_npm_audit.txt`) reports 24 dev-dependency vulnerabilities, 2 of them critical, while runtime has 0, so the impact is on the developer/CI environment (I = 3) and exploitation needs suitable conditions (L = 2). A dependency update must first be proposed as a separate diff for review.
-2. **R1** — score 4. R1 and R3 have the same score; I choose R1 because the duplication is local (one file) and directly affects the consistency between the decision and its explanations.
+1. **R4** — I put this risk first with a score of 6 because `evidence/baseline_npm_audit.txt` still shows 24 vulnerabilities in dev dependencies, including 2 critical ones, while runtime stays at 0. Exploiting those flaws could affect the developer machine or CI environment (`I = 3`) under the right conditions (`L = 2`), so I want the upgrade reviewed as a separate diff before touching anything else.
+2. **R1** — I picked this ahead of R3 even though both score 4, because the duplicated booking rules sit inside a single file (`project/src/booking.ts`) and can immediately make the decision and its explanation disagree. Fixing a local rule split feels cleaner and more direct right now than setting up new UI test infrastructure for R3.
 
 ---
 
@@ -1152,14 +1152,14 @@ and R5 were not mitigated.
 
 | Safeguard | For this project |
 | --- | --- |
-| The task | Remove the remaining R4 advisories: upgrade vitest (2.1.9 → 5.x) and, if its peers require it, vite and @vitejs/plugin-react, then fix any test or config breakage, in `sis-05/project/` only |
-| Isolation (branch or worktree) | A separate git worktree on a new branch `sis-05-r4-upgrade` created from `sis-05`; the agent never touches `sis-05` or `main` directly |
-| Allowed files | `sis-05/project/package.json`, `sis-05/project/package-lock.json`, `sis-05/project/vite.config.ts`, and `sis-05/project/src/*.test.ts` only if an API change forces it; no other file, never `src/booking.ts`, `src/explain.ts` or `src/App.tsx` |
-| Commands | `npm install -D vitest@<version>` (and the vite / plugin-react versions named in the approved plan), `npm ci`, `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm audit --audit-level=high`, `git diff`, `git status`, `git commit` on its own branch |
-| Time limit | 30 minutes of wall time and at most 3 install attempts; on ERESOLVE or a failing check after the third attempt it stops and reports instead of forcing |
-| Prohibited operations | `--force` / `--legacy-peer-deps`, `npm audit fix --force`, adding any package that is not vitest/vite/plugin-react, editing application code, `git push --force`, merging, deploying or publishing, creating `.env` files or any secret (the four forbidden actions of `AGENTS.md`) |
-| Required artifacts | A change summary (old → new versions and why), the `git diff` of `package.json` and `vite.config.ts` plus `git diff --stat` of the lockfile, the full logs of `npm test`, `lint`, `typecheck`, `build`, the `npm audit` output before and after, and risk notes: what changed for R4 and any new risk |
-| Human approval, failure and rollback | I review the diff and the logs and merge into `sis-05` only if all 37 tests and the other checks pass and the critical advisories are gone; any failing check, a peer conflict or a timeout means no merge — the worktree and branch are deleted and `sis-05` stays at `d2372d0` (the current lockfile) |
+| The task | Extract pure state helpers from `App.tsx` (`handleCheck`, `handleExplain`, `handleReset`) and add unit tests in `sis-05/project/src/app-handlers.test.ts` to cover R3 without adding new packages |
+| Isolation (branch or worktree) | Use a separate git worktree on branch `sis-05-r3-handler-tests` created from `sis-05`, keeping `sis-05` and `main` untouched |
+| Allowed files | Touch only `sis-05/project/src/App.tsx`, `sis-05/project/src/app-handlers.ts`, and `sis-05/project/src/app-handlers.test.ts`; never touch `package.json`, lockfile, `booking.ts`, or `explain.ts` |
+| Commands | Run only `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`, `git status`, `git diff`, and `git commit` inside the worktree |
+| Time limit | Stop after 20 minutes wall time or at most 3 fix attempts; if checks still fail on attempt 3, report logs instead of looping |
+| Prohibited operations | Never install packages, use `--force` or `--legacy-peer-deps`, edit `booking.ts` or `explain.ts`, run `git push --force`, merge branches, or touch `.env` and secrets |
+| Required artifacts | Provide summary of extracted helpers, full `git diff`, complete `npm test`, `lint`, `typecheck`, and `build` logs, plus confirmation that all 37 existing tests pass |
+| Human approval, failure and rollback | I review diff and logs and merge into `sis-05` only if all old and new checks pass; on any failure or timeout, remove worktree and branch so `sis-05` stays unchanged at its last reviewed commit |
 
 ### 9.2 Release decision
 
@@ -1216,7 +1216,7 @@ because passing unit tests do not cover every operational or dependency risk.
 
 At least **three** complete exchanges.
 
-The exchanges below are with Claude. I also used Codex (model not displayed) to help draft my weaknesses, labels, scores and first decision drafts before sending them to Claude; this is disclosed in `AI_USAGE.md`. The final texts of §4.3, §9.2 and §10 are written by me without AI.
+The exchanges below are with Claude. I also used Codex (model not displayed) to help draft my weaknesses, labels, scores and first decision drafts before sending them to Claude; this is disclosed in `AI_USAGE.md`. The final texts of §2.4, §4.3, §6.1, §6.2, §9.1, §9.2 and §10 are written by me without AI.
 
 ### 11.1 Exchange 1
 
