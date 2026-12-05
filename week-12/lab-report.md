@@ -103,14 +103,18 @@ How each build will **show** the criterion: the field, the message, the rule.
 
 | Part | File in `app/` (and function) | What it does |
 | --- | --- | --- |
-| Validation | | |
-| Availability calculation | | |
-| UI display | | |
+| Validation | `app/src/contract/validation.ts` (`validateRequest`, `parseTime`, `parseDuration`) | rule 1: turns the raw start, durationMinutes and now into minutes, or rejects them (bad time, duration not a whole number or ≤ 0, end after 24:00) with a message; `checkRequest` maps a rejection to `invalid_time` |
+| Availability calculation | `app/src/contract/rules.ts` (`checkAvailability`, `checkRequest`), data in `app/src/contract/data.ts` | rules 2–6 in the contract order: `past_time`, `too_long`, `room_blocked`, `overlap`, `available`; pure, never changes the frozen `BOOKINGS` (B1, B2) |
+| UI display | `app/src/contract/AvailabilityChecker.tsx`, rendered by `app/src/App.tsx` | the four inputs, the result box with Available / Unavailable, the `reasonCode` and the `message` as plain React text, and the list of B1 and B2 |
 
 ### 4.2 How to run it
 
 ```text
-(paste here)
+cd week-12/app
+npm ci              # install the locked dependencies
+npm run dev         # the page on http://localhost:5173
+npx vitest run      # all tests (58: 35 existing + 23 for the contract)
+npm run lint && npm run typecheck && npm run build
 ```
 
 ### 4.3 The implementation prompt and the answer
@@ -119,14 +123,60 @@ What you sent, exactly (the deck's prompt with `[environment]` replaced, and the
 it):
 
 ```text
-(paste here)
+Contract: week-12/README.md §3 (fixed data, inputs and outputs, the six rules and reason codes, SC1–SC6, T1–T8). Project: week-12/app.
+
+Act as a software engineering assistant. Implement the Smart Campus availability contract in my React + TypeScript project (Vite, Vitest) in week-12/app on my computer. Keep all six acceptance criteria unchanged. Use fictional data only. Separate deterministic booking rules from presentation. Explain limitations and provide tests. Do not invent successful test results.
 ```
 
 The assistant's answer, pasted unedited (its description of each changed file is enough if the code
 is long):
 
 ```text
-(paste here)
+Implemented the Week 12 contract (README §3) in week-12/app (React + TypeScript, Vite, Vitest).
+Validation, the availability rules and the display are in separate files under src/contract/.
+
+Changed files:
+1. src/contract/data.ts (new) — the fixed, fictional data: ROOM_LABEL "Room A-101", BOOKINGS
+   B1 10:00-11:00 and B2 14:00-15:00 as frozen objects (Object.freeze), the six reason codes
+   spelled as in the contract, MAX_DURATION_MINUTES = 120, DEFAULT_NOW = "09:00".
+2. src/contract/validation.ts (new) — rule 1 only: parseTime ("HH:MM" → minutes),
+   parseDuration (whole numbers only; "", "abc", "1.5", "<img …>" are rejected), validateRequest:
+   a bad start or now, a duration that is not a whole number or ≤ 0, or an end after 24:00
+   → not ok with a message. No availability rule here.
+3. src/contract/rules.ts (new) — rules 2–6 in the contract's order: start ≤ now → past_time;
+   duration > 120 → too_long; roomBlocked → room_blocked; start < b.end && end > b.start →
+   overlap (touching is allowed); otherwise available. checkRequest = validation, then the rules;
+   it returns { isAvailable, reasonCode, message } and never changes the bookings.
+4. src/contract/AvailabilityChecker.tsx (new) — the UI: inputs start (time), durationMinutes
+   (number), now (time, default 09:00), roomBlocked (checkbox); shows Available / Unavailable,
+   the reasonCode and the message as React text (no innerHTML); lists B1 and B2. Responsive grid
+   (one column on phones, two on large screens).
+5. src/App.tsx (modified) — now renders only the header and AvailabilityChecker. The old
+   start/end form, the room selector and the Week 11 "Explain availability" box are no longer
+   shown on the page.
+6. src/contract/contract.test.ts (new) — 23 tests: T1–T8 exactly as in README §3.5, the rule
+   order (past before blocked, too_long before overlap), boundaries (120 min, touching B1's end,
+   start = now, end after 24:00), hostile durations ("", "abc", "-5", "1.5",
+   "<img src=x onerror=alert(1)>"), and that every result uses one of the six codes.
+
+Not changed: src/booking.ts, src/explain.ts, src/lib/*, and their tests (booking.test.ts,
+explain.test.ts); package.json and package-lock.json (no new dependency).
+
+Test results — real run in a copy of week-12/app after npm ci (Vitest 2.1.9):
+Test Files 3 passed (3), Tests 58 passed (58) — 35 existing + 23 new. npm run lint, npm run
+typecheck and npm run build also exited 0 (build warning: "caniuse-lite is outdated").
+
+Limitations:
+- The page has not been opened in a browser by me: desktop and phone-width layout, and T1–T8 on
+  the page, must be checked by hand.
+- One fixed room and one day only, as the contract says; no persistence, no real clock.
+- The old Week 10/11 code (booking.ts, explain.ts, lib/sampleData.ts) stays in the repository
+  and its tests still run, but the page no longer uses it: dead code to remove later, or keep
+  for the earlier weeks.
+- An <input type="time"> lets the browser restrict what can be typed, so some hostile start
+  values can only be tested through the unit tests, not on the page.
+- The duration field is type="number": a browser may block letters, so "abc" may reach the
+  check as an empty value; both give invalid_time.
 ```
 
 ### 4.4 Every changed file, decided
@@ -135,13 +185,22 @@ is long):
 
 | File | What the assistant changed | Decision | Why |
 | --- | --- | --- | --- |
-| | | | |
-| | | | |
+| `app/src/contract/data.ts` | new: Room A-101, frozen B1 10:00-11:00 and B2 14:00-15:00, the six reason codes, limits | accept | keeps the fixed Room A-101 data, frozen B1/B2 bookings, and exact six reason codes from the contract. |
+| `app/src/contract/validation.ts` | new: `parseTime`, `parseDuration`, `validateRequest` (rule 1) | accept | isolates input parsing and rule 1 (`invalid_time`) while rejecting non-integer, out-of-range, and hostile duration inputs. |
+| `app/src/contract/rules.ts` | new: `checkAvailability` (rules 2–6), `checkRequest` | accept | applies rules 2–6 in contract order without mutating `BOOKINGS` or mixing display logic into rule evaluation. |
+| `app/src/contract/AvailabilityChecker.tsx` | new: the form, the result box and the bookings list | accept | renders the required inputs, reason code, message as plain text without `innerHTML`, and a responsive layout. |
+| `app/src/App.tsx` | modified: renders only the header and `AvailabilityChecker`; the Week 11 form and Explain box are gone from the page | accept | keeps the page focused on the Week 12 contract checker (`AvailabilityChecker`) and drops the legacy Week 11 controls that are not required here. |
+| `app/src/contract/contract.test.ts` | new: 23 tests (T1–T8, rule order, boundaries, hostile durations) | accept | adds automated tests covering T1–T8, rule order, boundary values, and hostile inputs. |
 
 ### 4.5 Desktop and narrow screens
 
 <!-- What evidence/code-desktop.png and evidence/code-narrow.png show, and anything you changed so the
      page works at phone width. Write below this line -->
+`evidence/code-desktop.png`: the Week 12 page on http://localhost:5173 at desktop width, with the start (11:30), duration
+(60), current time (09:00) and "Room blocked" inputs side by side and the Check availability button.
+`evidence/code-narrow.png`: the same page in the browser's device mode at 390 × 844: one column, full-width inputs and
+button, and the Existing bookings list (B1 10:00-11:00, B2 14:00-15:00) below the form. Nothing had to be changed for
+phone width: the layout uses Tailwind's responsive grid (`sm:grid-cols-2`, `lg:grid-cols-5`) from the start.
 
 ---
 
