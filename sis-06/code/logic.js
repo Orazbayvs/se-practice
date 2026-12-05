@@ -11,6 +11,16 @@ export function checkInventory(input, catalog = inventory) {
     return errorResult("invalid_input", "Enter a SKU in the format SKU-###.");
   }
 
+  if (
+    !Array.isArray(catalog) ||
+    catalog.some(
+      (record) =>
+        record === null || typeof record !== "object" || Array.isArray(record),
+    )
+  ) {
+    return errorResult("data_error", `Inventory data for ${sku} is invalid.`);
+  }
+
   const matches = catalog.filter((record) => record.sku === sku);
   if (matches.length === 0) {
     return errorResult("not_found", `No inventory record was found for ${sku}.`);
