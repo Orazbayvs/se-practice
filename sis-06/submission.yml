@@ -31,10 +31,10 @@ decision:
   release: "ready-with-conditions" # ready | ready-with-conditions | not-ready from report.md 9.2
 
 checker:                        # from your LAST run of python tests/check_sis.py
-  pass: <pass_count>
-  fail: <fail_count>
-  error: <error_count>
-  commit: "<short_commit_hash>" # git rev-parse --short HEAD
+  pass: 21
+  fail: 1
+  error: 0
+  commit: "913f708"
   known_fails: [L10]            # every check still FAIL or ERROR, as in report.md 11.3
 
 review_findings:
