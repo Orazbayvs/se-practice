@@ -116,7 +116,7 @@ is optional: a question you asked me, and the answer, if any.
 | Checkpoint | Date | Commit | Questions asked | What changed |
 | --- | --- | --- | --- | --- |
 | CP1 Requirements | 2026-12-07 | 999887a | — | Baseline, 11 FR, 7 NFR, 7 user stories with Given / When / Then criteria, backlog in two iterations, content inventory, personal details, five risks and the contact method |
-| CP2 Design | 2026-12-07 | | Asked the teacher whether I may use a paid Claude plan for vibe-coding; answer: allowed, the important part is to record the exact prompts | Setup (§1), sitemap, desktop and mobile wireframes, sequence and component diagrams, architecture, two design decisions, reused components; system fonts chosen |
+| CP2 Design | 2026-12-07 | ce11da8 | Asked the teacher whether I may use a paid Claude plan for vibe-coding; answer: allowed, the important part is to record the exact prompts | Setup (§1), sitemap, desktop and mobile wireframes, sequence and component diagrams, architecture, two design decisions, reused components; system fonts chosen |
 | CP3 Prototype | | | | |
 | CP4 Quality | | | | |
 | CP5 Launch | | | | |
@@ -236,7 +236,37 @@ is none.
 The exact initial prompt:
 
 ```text
-(paste here)
+Сделай статический сайт-визитку и портфолио студента направления Information Systems (бакалавриат, КБТУ), без бэкенда и базы данных, готовый для хостинга на InfinityFree.
+
+Страницы и структура:
+1. Главная страница — краткое представление, ключевые навыки и ссылки на разделы.
+2. О себе / резюме — образование, учебные и командные проекты и технические навыки.
+3. Проекты — карточки учебных проектов с описанием задач и стека.
+4. Контакты — форма обратной связи с проверкой полей и отправкой через mailto.
+5. Страница 404 — понятное сообщение о несуществующей странице и ссылка на главную.
+
+Оформление и функциональность:
+- Одинаковое меню навигации на каждой странице и футер со ссылкой на GitHub и текущим годом.
+- Тёмная тема с зелёными акцентами.
+- Переключение трёх языков (KAZ / RUS / ENG) через выпадающий список, хранение переводов в JSON-файлах и сохранение выбранного языка между перезагрузками. Сообщения об ошибках формы тоже должны выводиться на выбранном языке.
+- Только SVG-иллюстрации/иконки и системные шрифты (без тяжёлых внешних шрифтов и растровой графики там, где уместен SVG).
+- Адаптивная вёрстка под ширину экранов от 360 px до 1920 px и полная доступность с клавиатуры (фокус, навигация Tab/Enter, корректные семантические теги и подписи).
+- Безопасный вывод пользовательского ввода: текст из формы никогда не вставляется как HTML.
+- Конфиг `.htaccess` для InfinityFree: редирект с HTTP на HTTPS и кастомная страница 404.
+
+Ограничения по данным:
+- Нигде на сайте не указывать личный ID, номер телефона и точный адрес проживания.
+
+Факты обо мне (не придумывай ничего сверх этого):
+* Имя: Koibagar Orazbay
+* Учёба: Information Systems, КБТУ; сайт-резюме для курса Software Engineering
+* Проект: BIS Online Shop — онлайн-магазин (Angular, Django, SQLite → PostgreSQL), ссылка на GitHub: https://github.com/Orazbayvs/BIS_Online_Shop-main-2
+* Навыки: C++, Java, OOP, ADS, Networks, English B1
+* Интересы: путешествия
+* Опыта работы нет — раздел про опыт работы не делай.
+* На странице «Контакты» размести ссылку на GitHub.
+* Тексты переводов на казахский я проверю сам; отметь места в переводах, где нужна сверка.
+Если каких-то данных не хватает — ставь аккуратную заглушку, а не выдумывай.
 ```
 
 ### 5.2 Clean-up of the generated code
