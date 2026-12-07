@@ -28,12 +28,12 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | | |
 | --- | --- |
-| Target audience | |
-| User goals | |
-| Scope | |
-| Constraints | |
-| Risks | |
-| Exclusions | |
+| Target audience | My course teacher and potential employers |
+| User goals | Evaluate my work, understand who I am, look through my projects and contact me |
+| Scope | Four pages: Home, About me, Projects and Contact; every page is available in three languages (Kazakh, Russian, English) |
+| Constraints | The site runs on free InfinityFree hosting, without a database; only truthful content; no paid services; deadline 11 December 2026 |
+| Risks | Publishing too much about myself (my student ID or similar); a wrong translation of the site; the contact form not delivering the message to my e-mail; the new subdomain may take up to 72 hours to become reachable (DNS) |
+| Exclusions | No account creation and no login: visitors can only view the site; no payments, because nothing is sold; no private personal data about me or about other people |
 
 ### 2.2 Requirements
 
@@ -41,26 +41,30 @@ At least 8 functional requirements:
 
 | ID | Functional requirement |
 | --- | --- |
-| FR-01 | |
-| FR-02 | |
-| FR-03 | |
-| FR-04 | |
-| FR-05 | |
-| FR-06 | |
-| FR-07 | |
-| FR-08 | |
+| FR-01 | Every page has a navigation menu with links to all four pages: Home, About me, Projects and Contact. |
+| FR-02 | The Home page shows a short introduction: who I am and that this is my résumé website, made for the Software Engineering course. |
+| FR-03 | The About me page shows my university (KBTU), my skills and my interests. |
+| FR-04 | The Projects page shows the BIS Online Shop project: a short description, the technologies it uses and a link to its GitHub repository. |
+| FR-05 | The Contact page has a form with three fields: name, e-mail and message. |
+| FR-06 | If a form field is empty or the e-mail address is not valid, the form shows an error message next to that field in the current language and is not sent. |
+| FR-07 | When all fields are valid and the visitor presses Send, the site opens the visitor's e-mail program with a message to my site e-mail address. |
+| FR-08 | The Contact page shows a link to my GitHub profile. |
+| FR-09 | Every page has a language switch for Kazakh, Russian and English; switching keeps the visitor on the same page, and the chosen language is remembered on the next visit. |
+| FR-10 | Opening a page that does not exist shows a 404 "Not found" page with a link back to the Home page. |
+| FR-11 | Every page has a footer with a link to my GitHub profile and the current year. |
 
 At least 6 non-functional requirements. **Quality:** responsiveness, usability, accessibility,
 privacy, security, performance, maintainability: all seven covered between them.
 
 | ID | Quality | Non-functional requirement (measurable) |
 | --- | --- | --- |
-| NFR-01 | | |
-| NFR-02 | | |
-| NFR-03 | | |
-| NFR-04 | | |
-| NFR-05 | | |
-| NFR-06 | | |
+| NFR-01 | responsiveness | Every page is readable without horizontal scrolling at screen widths from 360 px to 1920 px. |
+| NFR-02 | performance | Lighthouse Performance score on mobile is 80 or higher, and the Home page loads in under 3 seconds. |
+| NFR-03 | accessibility | Lighthouse Accessibility score is 90 or higher; every image has an alt text; the menu, the language switch and the form work with the keyboard only. |
+| NFR-04 | usability | From any page, every other page can be reached in 2 clicks or fewer. |
+| NFR-05 | privacy | No page and no source file contains my student ID, phone number, home address, grades or documents. |
+| NFR-06 | security | The site is served over HTTPS and http:// redirects to https://; no passwords or keys are in the code; text typed into the form is never executed as HTML. |
+| NFR-07 | maintainability | The texts of the three languages are kept in separate translation files, not in three copies of every page; the repository has a README with instructions. |
 
 ### 2.3 User stories and acceptance criteria
 
@@ -68,23 +72,25 @@ At least 6 stories:
 
 | ID | As a … I want … so that … |
 | --- | --- |
-| US-01 | |
-| US-02 | |
-| US-03 | |
-| US-04 | |
-| US-05 | |
-| US-06 | |
+| US-01 | As the course teacher, I want to understand on the Home page who I am, so that I can check whether the site meets the assignment. |
+| US-02 | As a potential employer, I want to look at my project, so that I can understand my level. |
+| US-03 | As a visitor, I want to read the site in my own language, so that I understand its content. |
+| US-04 | As a visitor, I want to contact the author through a form, so that I can ask a question. |
+| US-05 | As a visitor on a phone, I want to use the site on a small screen, so that I can view it wherever it is convenient. |
+| US-06 | As a visitor who followed a wrong link, I want to see a clear error page, so that I can get back to the site. |
+| US-07 | As a visitor without a mouse, I want to move through the site with the keyboard, so that I can use it without a mouse. |
 
 At least one criterion per story, in Given / When / Then:
 
 | ID | Story | Given | When | Then |
 | --- | --- | --- | --- | --- |
-| AC-01 | US-01 | | | |
-| AC-02 | US-02 | | | |
-| AC-03 | US-03 | | | |
-| AC-04 | US-04 | | | |
-| AC-05 | US-05 | | | |
-| AC-06 | US-06 | | | |
+| AC-01 | US-01 | the Home page is open | I look at the first screen | I see the author's name, who he is and that this is a résumé site for the Software Engineering course |
+| AC-02 | US-02 | the Projects page is open | I click the GitHub link of BIS Online Shop | the project's GitHub repository opens |
+| AC-03 | US-03 | the About me page is open in Russian | I choose KAZ in the language switch | the About me page is shown in Kazakh, including the menu |
+| AC-04 | US-04 | the Contact page is open | I leave the e-mail field empty and press Send | an error is shown next to the field in the current language and nothing is sent |
+| AC-05 | US-05 | the screen is 360 px wide | I open any page | there is no horizontal scroll and the menu is reachable |
+| AC-06 | US-06 | the site is online | I open an address that does not exist | a 404 "Not found" page with a link to Home is shown |
+| AC-07 | US-07 | the Home page is open | I press Tab repeatedly | the menu links, the language switch and the other links are focused one after another |
 
 ### 2.4 Backlog
 
@@ -92,9 +98,15 @@ At least one criterion per story, in Given / When / Then:
 
 | Item | Stories / requirements | Priority | Iteration | Status |
 | --- | --- | --- | --- | --- |
-| | | | | |
-| | | | | |
-| | | | | |
+| Page skeleton: four pages, menu, footer | FR-01, FR-11, US-01 | must | 1 | todo |
+| Page texts for Home, About me and Projects | FR-02, FR-03, FR-04, US-01, US-02 | must | 1 | todo |
+| Contact form with field validation | FR-05, FR-06, FR-07, US-04 | should | 2 | todo |
+| KAZ / RUS / ENG language switch and translations | FR-09, NFR-07, US-03 | must | 2 | todo |
+| Responsive layout 360–1920 px | NFR-01, US-05 | should | 1 | todo |
+| 404 page | FR-10, US-06 | must | 1 | todo |
+| Keyboard access, alt text, Lighthouse | NFR-02, NFR-03, US-07 | should | 2 | todo |
+| HTTPS redirect and privacy check | NFR-05, NFR-06 | must | 1 | todo |
+| GitHub link on the Contact page | FR-08 | should | 1 | todo |
 
 ### 2.5 Checkpoints
 
@@ -120,11 +132,11 @@ language version exists (`n/a` for an image without text).
 
 | Item | kk | ru | en | Source and owner | Licence or permission |
 | --- | --- | --- | --- | --- | --- |
-| | | | | | |
-| | | | | | |
-| | | | | | |
-| | | | | | |
-| | | | | | |
+| Page texts (Home, About me, Projects, Contact) | yes | yes | yes | Written by me, corrected by AI, final check by me; owner: me | My own text |
+| BIS Online Shop project description | yes | yes | yes | My own project; owner: me | My own work |
+| Illustrations (SVG) | n/a | n/a | n/a | Generated by Claude (AI) at my request | No third-party rights; disclosed as AI-generated |
+| GitHub icon | n/a | n/a | n/a | GitHub logo, owner: GitHub | Used only as a link to my profile, as GitHub's logo guidelines allow |
+| Fonts | n/a | n/a | n/a | System fonts or Google Fonts | SIL Open Font License |
 
 ### 3.2 Personal details
 
@@ -132,25 +144,28 @@ language version exists (`n/a` for an image without text).
 
 | Detail | Decision | Why |
 | --- | --- | --- |
-| | | |
-| | | |
-| | | |
-| | | |
-| | | |
+| First and last name | public | The teacher must be able to confirm that the site is mine, and employers need to know my name |
+| University (KBTU) | public | An employer can see where I study, and the teacher can confirm that the project is mine |
+| GitHub profile | public | So that anyone interested can study my project in more detail |
+| Separate e-mail for the site | public | I do not want to clutter my main inbox, and a separate address keeps all mail about this site in one place |
+| Photo of myself | omitted | I do not wish to publish my own photo |
+| Student ID, phone number, home address, grades | omitted | The assignment forbids publishing them |
 
 ### 3.3 Privacy and ethical risks
 
 | Risk | What could go wrong on my site | What I did about it |
 | --- | --- | --- |
-| Oversharing | | |
-| Copyright | | |
-| False claims | | |
-| Bias in generated text | | |
-| Account security | | |
+| Oversharing | Publishing too much about myself, such as my student ID, phone number, home address or grades, which someone could misuse | I classified every personal detail in 3.2 and omitted the student ID, phone number, home address, grades and my photo; only my name, university, GitHub and a separate site e-mail are public |
+| Copyright | Using someone else's picture, text or font without the right to do so | The illustrations are SVGs generated by AI (Claude) for my site, so no other person's permission is needed, and they are disclosed as AI-generated; I use only basic common fonts (system fonts or freely licensed fonts) |
+| False claims | The site could say something untrue or exaggerated about me, for example skills or experience I do not have | I write all the information about myself, the AI only corrects it, and I check everything again so that it matches the truth |
+| Bias in generated text | The AI could write template-like or inaccurate text, or translate a page incorrectly, especially into Kazakh | I check the Kazakh version myself, because Kazakh is my first language; I also check the Russian and English versions |
+| Account security | Someone could get into my hosting account and replace or delete the site | The hosting password is known only to me and is never stored in the repository or on the site |
 
 ### 3.4 Contact method
 
 <!-- The method, and why it exposes no unnecessary personal data. Write below this line -->
+
+The Contact page has a form with name, e-mail and message fields. After validation, Send opens the visitor's own e-mail program (a `mailto:` link) addressed to a separate e-mail created only for this site; the page also links to my GitHub profile. This is safe because neither my main e-mail nor my phone number is published, and the site has no database or server code, so no messages or visitor data are stored on the site.
 
 ---
 
