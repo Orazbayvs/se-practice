@@ -98,15 +98,15 @@ At least one criterion per story, in Given / When / Then:
 
 | Item | Stories / requirements | Priority | Iteration | Status |
 | --- | --- | --- | --- | --- |
-| Page skeleton: four pages, menu, footer | FR-01, FR-11, US-01 | must | 1 | todo |
-| Page texts for Home, About me and Projects | FR-02, FR-03, FR-04, US-01, US-02 | must | 1 | todo |
+| Page skeleton: four pages, menu, footer | FR-01, FR-11, US-01 | must | 1 | done |
+| Page texts for Home, About me and Projects | FR-02, FR-03, FR-04, US-01, US-02 | must | 1 | done |
 | Contact form with field validation | FR-05, FR-06, FR-07, US-04 | should | 2 | todo |
 | KAZ / RUS / ENG language switch and translations | FR-09, NFR-07, US-03 | must | 2 | todo |
-| Responsive layout 360–1920 px | NFR-01, US-05 | should | 1 | todo |
-| 404 page | FR-10, US-06 | must | 1 | todo |
+| Responsive layout 360–1920 px | NFR-01, US-05 | should | 1 | done |
+| 404 page | FR-10, US-06 | must | 1 | done |
 | Keyboard access, alt text, Lighthouse | NFR-02, NFR-03, US-07 | should | 2 | todo |
-| HTTPS redirect and privacy check | NFR-05, NFR-06 | must | 1 | todo |
-| GitHub link on the Contact page | FR-08 | should | 1 | todo |
+| HTTPS redirect and privacy check | NFR-05, NFR-06 | must | 1 | done |
+| GitHub link on the Contact page | FR-08 | should | 1 | done |
 
 ### 2.5 Checkpoints
 
@@ -117,7 +117,7 @@ is optional: a question you asked me, and the answer, if any.
 | --- | --- | --- | --- | --- |
 | CP1 Requirements | 2026-12-07 | 999887a | — | Baseline, 11 FR, 7 NFR, 7 user stories with Given / When / Then criteria, backlog in two iterations, content inventory, personal details, five risks and the contact method |
 | CP2 Design | 2026-12-07 | ce11da8 | Asked the teacher whether I may use a paid Claude plan for vibe-coding; answer: allowed, the important part is to record the exact prompts | Setup (§1), sitemap, desktop and mobile wireframes, sequence and component diagrams, architecture, two design decisions, reused components; system fonts chosen |
-| CP3 Prototype | | | | |
+| CP3 Prototype | 2026-12-07 | | — | First AI output committed unchanged (`6425232`); clean-up (`265fd2f`): real facts instead of placeholders, the name in three languages, the site e-mail; first deploy to InfinityFree, HTTPS, the http→https redirect and the 404 page checked in a browser; iteration 1 done |
 | CP4 Quality | | | | |
 | CP5 Launch | | | | |
 
@@ -276,11 +276,11 @@ looked.
 
 | Looked for | What I found and removed |
 | --- | --- |
-| Unused code | |
-| Placeholder text | |
-| Fabricated claims | |
-| Exposed secrets | |
-| Unnecessary packages | |
+| Unused code | Searched `style.css` for every class name and checked that each one is used in the HTML; all are used. Found the empty `site/.gitkeep` left from the template and removed it |
+| Placeholder text | Searched for `[to be added]`, `example.com`, Lorem ipsum and John Doe. Found four placeholders the AI left on purpose: years of study, my team role, the project tasks and the contact e-mail `your-site-email@example.com` in `form.js`. Replaced them with real facts and with the separate site e-mail |
+| Fabricated claims | Compared every text in `lang/*.json` and the HTML with my facts (name, KBTU, BIS Online Shop, skills, interests). none found: the AI made up no work experience, awards or extra projects |
+| Exposed secrets | Searched for keys, tokens and passwords (`grep` for api key, password, secret, token) and ran the checker (W2): none found. The hosting password is not in the repository |
+| Unnecessary packages | none found: the site has no `package.json`, no npm packages and no external libraries or fonts |
 
 ---
 

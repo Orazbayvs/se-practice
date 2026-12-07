@@ -47,5 +47,5 @@ python3 -m http.server 8000
 
 ## Before publishing
 
-- Replace `CONTACT_EMAIL` in `js/form.js` with the separate e-mail for this site.
+- `CONTACT_EMAIL` in `js/form.js` is the separate e-mail for this site.
 - The Kazakh texts were checked by the author (a native speaker).

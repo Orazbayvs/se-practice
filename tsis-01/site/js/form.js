@@ -5,8 +5,8 @@
 (function () {
   'use strict';
 
-  /* TODO: replace with the separate e-mail created for this site. */
-  var CONTACT_EMAIL = 'your-site-email@example.com';
+  /* The separate e-mail created only for this site. */
+  var CONTACT_EMAIL = 'orazbaycite@gmail.com';
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   function t(key, fallback) {
