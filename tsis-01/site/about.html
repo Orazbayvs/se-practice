@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="About Koibagar Orazbay: education at KBTU, projects and technical skills.">
+  <title data-i18n="meta.title.about">Koibagar Orazbay — About me</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/i18n.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="common.skip">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/index.html">Koibagar Orazbay</a>
+      <nav class="site-nav" aria-label="Main" data-i18n-attr="aria-label:common.nav.label">
+        <ul>
+          <li><a href="/index.html" data-i18n="nav.home">Home</a></li>
+          <li><a href="/about.html" aria-current="page" data-i18n="nav.about">About me</a></li>
+          <li><a href="/projects.html" data-i18n="nav.projects">Projects</a></li>
+          <li><a href="/contact.html" data-i18n="nav.contact">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="lang-switch">
+        <label for="lang-select" class="visually-hidden" data-i18n="common.lang.label">Language</label>
+        <select id="lang-select">
+          <option value="kk">KAZ</option>
+          <option value="ru">RUS</option>
+          <option value="en" selected>ENG</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <h1 data-i18n="about.title">About me</h1>
+    <p class="lead" data-i18n="about.lead">I study Information Systems at KBTU. This page is my short résumé.</p>
+
+    <div class="about-grid">
+      <div>
+        <section class="section" aria-labelledby="edu-title">
+          <h2 id="edu-title" data-i18n="about.edu.title">Education</h2>
+          <article class="card">
+            <h3 data-i18n="about.edu.degree">Information Systems, bachelor's degree</h3>
+            <p data-i18n="about.edu.uni">Kazakh-British Technical University (KBTU)</p>
+            <p class="muted" data-i18n="about.edu.years">Years of study: [to be added]</p>
+          </article>
+        </section>
+
+        <section class="section" aria-labelledby="proj-title">
+          <h2 id="proj-title" data-i18n="about.projects.title">Study and team projects</h2>
+          <article class="card">
+            <h3>BIS Online Shop</h3>
+            <p data-i18n="about.projects.bis">An online shop built with Angular and Django; the database moved from SQLite to PostgreSQL.</p>
+            <p class="muted" data-i18n="about.projects.team">Team and my role: [to be added]</p>
+            <a href="/projects.html" data-i18n="about.projects.link">More on the Projects page</a>
+          </article>
+        </section>
+
+        <section class="section" aria-labelledby="skills-title">
+          <h2 id="skills-title" data-i18n="about.skills.title">Technical skills</h2>
+          <ul class="chips">
+            <li>C++</li>
+            <li>Java</li>
+            <li data-i18n="skill.oop">OOP</li>
+            <li data-i18n="skill.ads">ADS</li>
+            <li data-i18n="skill.networks">Networks</li>
+          </ul>
+        </section>
+
+        <section class="section" aria-labelledby="lang-title">
+          <h2 id="lang-title" data-i18n="about.languages.title">Languages</h2>
+          <ul class="chips">
+            <li data-i18n="skill.english">English B1</li>
+          </ul>
+        </section>
+
+        <section class="section" aria-labelledby="int-title">
+          <h2 id="int-title" data-i18n="about.interests.title">Interests</h2>
+          <p class="icon-line">
+            <img src="/img/travel.svg" width="28" height="28" alt="">
+            <span data-i18n="about.interests.travel">Travelling</span>
+          </p>
+        </section>
+      </div>
+      <img class="side-img" src="/img/about.svg" width="320" height="320" alt="Illustration: a graduation cap above an open book" data-i18n-attr="alt:about.img.alt">
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a href="https://github.com/Orazbayvs" target="_blank" rel="noopener noreferrer" class="icon-link">
+        <img src="/img/code.svg" width="20" height="20" alt="">
+        <span>GitHub</span>
+      </a>
+      <p>© <span class="js-year">2026</span> Koibagar Orazbay</p>
+    </div>
+  </footer>
+</body>
+</html>

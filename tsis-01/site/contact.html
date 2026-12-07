@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Contact Koibagar Orazbay through the form or on GitHub.">
+  <title data-i18n="meta.title.contact">Koibagar Orazbay — Contact</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/i18n.js" defer></script>
+  <script src="/js/form.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="common.skip">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/index.html">Koibagar Orazbay</a>
+      <nav class="site-nav" aria-label="Main" data-i18n-attr="aria-label:common.nav.label">
+        <ul>
+          <li><a href="/index.html" data-i18n="nav.home">Home</a></li>
+          <li><a href="/about.html" data-i18n="nav.about">About me</a></li>
+          <li><a href="/projects.html" data-i18n="nav.projects">Projects</a></li>
+          <li><a href="/contact.html" aria-current="page" data-i18n="nav.contact">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="lang-switch">
+        <label for="lang-select" class="visually-hidden" data-i18n="common.lang.label">Language</label>
+        <select id="lang-select">
+          <option value="kk">KAZ</option>
+          <option value="ru">RUS</option>
+          <option value="en" selected>ENG</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <h1 data-i18n="contact.title">Contact</h1>
+    <p class="lead" data-i18n="contact.lead">Write me a message. When you press Send, your own e-mail program opens with the message ready.</p>
+
+    <div class="contact-grid">
+      <form id="contact-form" class="card form" novalidate>
+        <div class="field">
+          <label for="name" data-i18n="form.name">Name</label>
+          <input id="name" name="name" type="text" autocomplete="name" maxlength="80" aria-describedby="name-error">
+          <p id="name-error" class="error" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for="email" data-i18n="form.email">E-mail</label>
+          <input id="email" name="email" type="email" autocomplete="email" maxlength="120" aria-describedby="email-error">
+          <p id="email-error" class="error" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for="message" data-i18n="form.message">Message</label>
+          <textarea id="message" name="message" rows="6" maxlength="2000" aria-describedby="message-error"></textarea>
+          <p id="message-error" class="error" aria-live="polite"></p>
+        </div>
+        <button type="submit" class="btn btn-primary" data-i18n="form.send">Send</button>
+        <p id="form-status" class="status" role="status"></p>
+      </form>
+
+      <aside class="card" aria-labelledby="other-title">
+        <h2 id="other-title" data-i18n="contact.other.title">Elsewhere</h2>
+        <p data-i18n="contact.github.text">My code and projects are on GitHub:</p>
+        <a href="https://github.com/Orazbayvs" target="_blank" rel="noopener noreferrer" class="icon-link">
+          <img src="/img/code.svg" width="20" height="20" alt="">
+          <span>github.com/Orazbayvs</span>
+        </a>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a href="https://github.com/Orazbayvs" target="_blank" rel="noopener noreferrer" class="icon-link">
+        <img src="/img/code.svg" width="20" height="20" alt="">
+        <span>GitHub</span>
+      </a>
+      <p>© <span class="js-year">2026</span> Koibagar Orazbay</p>
+    </div>
+  </footer>
+</body>
+</html>

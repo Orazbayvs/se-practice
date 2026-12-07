@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title data-i18n="meta.title.404">404 — Page not found</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/i18n.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="common.skip">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/index.html">Koibagar Orazbay</a>
+      <nav class="site-nav" aria-label="Main" data-i18n-attr="aria-label:common.nav.label">
+        <ul>
+          <li><a href="/index.html" data-i18n="nav.home">Home</a></li>
+          <li><a href="/about.html" data-i18n="nav.about">About me</a></li>
+          <li><a href="/projects.html" data-i18n="nav.projects">Projects</a></li>
+          <li><a href="/contact.html" data-i18n="nav.contact">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="lang-switch">
+        <label for="lang-select" class="visually-hidden" data-i18n="common.lang.label">Language</label>
+        <select id="lang-select">
+          <option value="kk">KAZ</option>
+          <option value="ru">RUS</option>
+          <option value="en" selected>ENG</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="container not-found">
+    <p class="big-code" aria-hidden="true">404</p>
+    <h1 data-i18n="nf.title">Page not found</h1>
+    <p data-i18n="nf.text">The page you are looking for does not exist or has been moved.</p>
+    <a class="btn btn-primary" href="/index.html" data-i18n="nf.home">Back to Home</a>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a href="https://github.com/Orazbayvs" target="_blank" rel="noopener noreferrer" class="icon-link">
+        <img src="/img/code.svg" width="20" height="20" alt="">
+        <span>GitHub</span>
+      </a>
+      <p>© <span class="js-year">2026</span> Koibagar Orazbay</p>
+    </div>
+  </footer>
+</body>
+</html>
