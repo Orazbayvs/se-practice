@@ -1,0 +1,19 @@
+@startsalt
+' Low-fidelity mobile wireframe (360 px), Home page. The menu wraps onto its own row; nothing scrolls sideways.
+{+
+  { <b>Orazbay Koibagar | ^KAZ / RUS / ENG^ }
+  { Home | About me | Projects | Contact }
+  ---
+  {+
+    [ SVG illustration ]
+  }
+  <b>Hi, I am Orazbay Koibagar
+  Software Engineering student at KBTU
+  Résumé website for the course
+  [ See my projects ]
+  [ Contact me ]
+  ---
+  GitHub link
+  © current year
+}
+@endsalt

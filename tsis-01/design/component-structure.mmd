@@ -1,0 +1,32 @@
+%% Structure: component diagram of the static site
+flowchart LR
+    subgraph Browser
+        subgraph Pages["HTML pages"]
+            H[index.html<br/>Home]
+            A[about.html<br/>About me]
+            PR[projects.html<br/>Projects]
+            C[contact.html<br/>Contact]
+            E[404.html<br/>Not found]
+        end
+        CSS[style.css<br/>dark theme, responsive]
+        I18N[i18n.js<br/>language switch]
+        FORM[form.js<br/>validation + mailto]
+        LS[(localStorage<br/>chosen language)]
+    end
+    subgraph Server["InfinityFree (htdocs)"]
+        JSON[lang/kk.json<br/>lang/ru.json<br/>lang/en.json]
+        IMG[img/*.svg]
+        HT[.htaccess<br/>http→https, 404]
+    end
+    MAIL[Visitor's e-mail program]
+    GH[GitHub]
+
+    Pages --> CSS
+    Pages --> I18N
+    C --> FORM
+    I18N --> LS
+    I18N --> JSON
+    Pages --> IMG
+    FORM -- mailto: --> MAIL
+    Pages -- links --> GH
+    HT -. serves .-> Pages
