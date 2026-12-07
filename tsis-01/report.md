@@ -231,7 +231,7 @@ is none.
 
 ### 5.1 The first version
 
-**First usable output, committed unchanged:** (the commit hash)
+**First usable output, committed unchanged:** `6425232` (`tsis-01: first AI output, unchanged`)
 
 The exact initial prompt:
 

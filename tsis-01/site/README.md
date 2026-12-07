@@ -48,5 +48,4 @@ python3 -m http.server 8000
 ## Before publishing
 
 - Replace `CONTACT_EMAIL` in `js/form.js` with the separate e-mail for this site.
-- Replace the `[to be added]` placeholders with real information, or remove them.
-- Check the Kazakh texts listed in `_review_needed` in `lang/kk.json`.
+- The Kazakh texts were checked by the author (a native speaker).
