@@ -30,7 +30,11 @@ export function checkAvailability(
 
   if (start <= now) return unavailable('past_time', 'Choose a start time later than now.');
   if (durationMinutes > MAX_DURATION_MINUTES) {
-    return unavailable('too_long', 'A booking can last at most 120 minutes.');
+    return unavailable(
+      'too_long',
+      `${durationMinutes} minutes is too long: a booking can last at most ${MAX_DURATION_MINUTES} minutes. ` +
+        `Choose ${MAX_DURATION_MINUTES} minutes or less, or split the booking.`
+    );
   }
   if (roomBlocked) return unavailable('room_blocked', `${ROOM_LABEL} is blocked.`);
 
