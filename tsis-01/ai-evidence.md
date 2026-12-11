@@ -46,6 +46,8 @@ iteration:
 
 <!-- What was right, what was wrong, what you used, what you changed, how you verified it. Write below this line -->
 
+The advice about the 404 page in the second iteration was to the point: I really could have been asked at the defence why a must item was postponed, so I moved it to the first iteration. The advice to upload to InfinityFree early was also good; I checked myself that the hosting was already set up and that I could upload straight away.
+
 ---
 
 ## Exchange 2
@@ -114,6 +116,8 @@ iteration:
 
 <!-- What was right, what was wrong, what you used, what you changed, how you verified it. Write below this line -->
 
+It built the skeleton of the whole site at once, but without my check it still had placeholders (the e-mail, my role, the years of study), and I checked and fixed them myself afterwards. I took the generated files, looked through them in the code, and after uploading them to InfinityFree I opened the site in a private window (because of the browser cache) to make sure the pages and the translations actually open; I checked it the same way after every change.
+
 ---
 
 ## Exchange 3
@@ -170,6 +174,8 @@ T-12 по скриншоту — PASS. Всплывающего окна нет,
 ### My evaluation
 
 <!-- What was right, what was wrong, what you used, what you changed, how you verified it. Write below this line -->
+
+Good that it noticed the T-11 bug on my screenshot; at first I did not pay attention to the old e-mail in the mailto myself. But it immediately blamed either a file that was not uploaded or the cache, and I had to check the file on the server and in a private window myself to find out where the real problem was.
 
 ---
 
@@ -304,6 +310,8 @@ T-12 по скриншоту — PASS. Всплывающего окна нет,
 
 <!-- What was right, what was wrong, what you used, what you changed, how you verified it. Write below this line -->
 
+Here it confirmed that `form.js` on the server was already the new one and that the cause was the browser cache, not broken code. I checked it myself in the File Manager and opened the site in a private window; after that I was sure the cause was the cache and recorded it as a defect with a retest.
+
 ---
 
 ## Exchange 5
@@ -363,6 +371,8 @@ T-12 по скриншоту — PASS. Всплывающего окна нет,
 
 <!-- What was right, what was wrong, what you used, what you changed, how you verified it. Write below this line -->
 
+It helped me lay out the texts and the Kazakh strings clearly in a table, and it also helped with my years of study. But the generated site had left my name in Latin letters on the Kazakh version, so I decided myself to write it differently in each language, and I checked the translation as a native speaker.
+
 ---
 
 ## Exchange 6
@@ -402,3 +412,5 @@ List concrete findings with the file, the problem and a suggested fix.
 ### My evaluation
 
 <!-- What was right, what was wrong, what you used, what you changed, how you verified it. Write below this line -->
+
+It reviewed the code properly against my requirements and constraints; the agent suggested a PHP mail script for the form, which I rejected because of my no-backend baseline, and I adjusted its build-step idea to a manual `?v=2` for our static site. I went through every finding in the files myself and picked what really fits our rules without extra complexity.

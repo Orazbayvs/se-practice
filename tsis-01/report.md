@@ -118,8 +118,8 @@ is optional: a question you asked me, and the answer, if any.
 | CP1 Requirements | 2026-12-07 | 999887a | — | Baseline, 11 FR, 7 NFR, 7 user stories with Given / When / Then criteria, backlog in two iterations, content inventory, personal details, five risks and the contact method |
 | CP2 Design | 2026-12-07 | ce11da8 | Asked the teacher whether I may use a paid Claude plan for vibe-coding; answer: allowed, the important part is to record the exact prompts | Setup (§1), sitemap, desktop and mobile wireframes, sequence and component diagrams, architecture, two design decisions, reused components; system fonts chosen |
 | CP3 Prototype | 2026-12-07 | 27a4fb6 | — | First AI output committed unchanged (`6425232`); clean-up (`265fd2f`): real facts instead of placeholders, the name in three languages, the site e-mail; first deploy to InfinityFree, HTTPS, the http→https redirect and the 404 page checked in a browser; iteration 1 done |
-| CP4 Quality | | | | |
-| CP5 Launch | | | | |
+| CP4 Quality | 2026-12-11 | 378a6b6 | — | Translations reviewed in all three languages, 17 executed tests (T-11 FAIL from the browser cache, retest T-17 PASS), traceability for AC-01..AC-07, security and dependability, the agentic review with 3 accepted / 1 corrected / 1 rejected and the fixes in `site/`, six AI exchanges with my evaluations |
+| CP5 Launch | 2026-12-11 | fa222ff | — | Final upload of the review fixes to InfinityFree and checks in a private window, Lighthouse 100 on mobile and desktop, W3C without errors, the user test, screenshots in `evidence/`, the launch record (§9), the known FAIL L1 (§9.3), the reflection and `submission.yml`; tag `tsis-01-release` |
 
 ---
 
@@ -368,10 +368,20 @@ The tool, what it checked, and its real output or score.
 
 | Tool | What it checked | Result |
 | --- | --- | --- |
-| | | |
+| Lighthouse (PageSpeed Insights), mobile | https://orazbay.page.gd: performance, accessibility, best practices, SEO | 100 / 100 / 100 / 100; FCP 0.9 s, LCP 1.2 s (`evidence/lighthouse-mobile.png`) |
+| Lighthouse (PageSpeed Insights), desktop | The same page on desktop | 100 / 100 / 100 / 100; FCP 0.2 s, LCP 0.3 s (`evidence/lighthouse-desktop.png`) |
+| W3C Nu Html Checker (vnu 26.12.10), file upload | `site/index.html`: HTML validity | No errors or warnings (`evidence/w3c-index.png`) |
 
 ```text
-(paste here)
+PageSpeed Insights — https://orazbay.page.gd — 2026-12-11
+Mobile:  Performance 100 · Accessibility 100 · Best Practices 100 · SEO 100 · Agentic browsing 2/2
+         First Contentful Paint 0.9 s · Largest Contentful Paint 1.2 s
+Desktop: Performance 100 · Accessibility 100 · Best Practices 100 · SEO 100 · Agentic browsing 2/2
+         First Contentful Paint 0.2 s · Largest Contentful Paint 0.3 s
+
+Nu Html Checker — index.html (checked with vnu 26.12.10)
+Document checking completed. No errors or warnings to show.
+Used the HTML parser. Total execution time 11 milliseconds.
 ```
 
 ### 7.4 Manual user test
@@ -380,7 +390,7 @@ With at least one other person. Their role, not their name.
 
 | Tester (role) | What they tried | What they found | What I corrected |
 | --- | --- | --- | --- |
-| | | | |
+| A friend, playing the role of the teacher | Opened https://orazbay.page.gd and checked the whole site the way a teacher would: the pages, the menu, the language switch and the contact form | No errors. One observation: when you move to another page with Russian chosen, the page shows English for a split second and then switches to Russian | Nothing: I decided it is not serious, because the text switches almost at once and nothing is lost. I recorded it as a known limitation in §9.1 (the English text in the HTML is shown until the translation file loads) |
 
 ### 7.5 Security and dependability
 
@@ -446,11 +456,11 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | | |
 | --- | --- |
 | Public URL (https://…) | https://orazbay.page.gd |
-| Final commit | |
+| Final commit | `378a6b6` (the last commit that changed `site/`; the release on InfinityFree is built from it) |
 | Release tag | `tsis-01-release` |
 | Launch date | 2026-12-07 (first deploy); final release 2026-12-11 |
 | Hosting limitations | Free InfinityFree hosting: a new subdomain can take up to 72 hours to appear in DNS; a bot-check page blocks automated tools (curl, the checker, validators by URL), so deployed checks were done in a browser; the File Manager sometimes fails an upload with a network error and the file must be uploaded again |
-| Known limitations | Browsers can keep old JS / CSS (T-11), now reduced with `?v=2`; the form needs a mail program on the visitor's device and stores no messages; without JavaScript the site shows only English; one project on the Projects page |
+| Known limitations | Browsers can keep old JS / CSS (T-11), now reduced with `?v=2`; the form needs a mail program on the visitor's device and stores no messages; without JavaScript the site shows only English; with Russian or Kazakh chosen, a new page shows English for a split second before the translation loads (found in the user test, §7.4); one project on the Projects page |
 
 ### 9.2 Checks on the deployed site
 
