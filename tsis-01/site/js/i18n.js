@@ -74,7 +74,10 @@
       try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) { /* ignore */ }
       document.dispatchEvent(new CustomEvent('languagechange', { detail: { lang: lang } }));
     }).catch(function () {
-      /* If a translation file cannot be loaded, the English text already in the HTML stays. */
+      /* If a translation file cannot be loaded, keep the current texts and put the switch back,
+         so the switch never shows a language the page is not in. */
+      var select = document.getElementById('lang-select');
+      if (select) select.value = window.siteI18n.lang;
     });
   }
 

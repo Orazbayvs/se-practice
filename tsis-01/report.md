@@ -386,12 +386,12 @@ With at least one other person. Their role, not their name.
 
 | Area | Status | Evidence |
 | --- | --- | --- |
-| HTTPS | | |
-| Input validation | | |
-| Secret handling | | |
-| Authentication (`none`, or the threat model) | | |
-| Graceful failure | | |
-| Backup of source files | | |
+| HTTPS | yes | The free InfinityFree SSL certificate; `.htaccess` redirects http to https (T-16 PASS); a Content-Security-Policy header was added after the review |
+| Input validation | yes | `js/form.js` checks name (2+ characters), e-mail format and message (10+ characters) and shows errors in the current language (T-09, T-10 PASS); all text is set with `textContent`, never as HTML (T-12 PASS) |
+| Secret handling | no secrets | The site has no keys or passwords; the hosting and e-mail passwords are known only to me and are not in the repository; checker W2 found no key-like strings |
+| Authentication (`none`, or the threat model) | none | Visitors can only view the site; there are no accounts, no login and nothing private behind a password |
+| Graceful failure | yes | A wrong address shows the custom 404 page (T-15 PASS); if a translation file fails to load, the current text stays and the language switch goes back to the current language (checked by blocking `lang/ru.json` in a local test); without JavaScript the English text in the HTML stays; every image has an `alt` text |
+| Backup of source files | yes | The source is in GitHub (`Orazbayvs/se-practice`, branch `tsis-01`) and on my MacBook; InfinityFree holds only a copy of `site/` |
 
 ---
 
@@ -403,18 +403,26 @@ What the assistant received, instead of a vague prompt.
 
 | Context | How I gave it |
 | --- | --- |
-| Requirements | |
-| Repository map | |
-| Constraints | |
-| Relevant files | |
+| Requirements | The first prompt (§5.1) listed every page, the three languages, the form rules, the security rules and a facts-only block; the review prompt (§8.2) pointed to FR-01..FR-11, NFR-01..NFR-07 and AC-01..AC-07 in §2.2–2.3; `site/AGENTS.md` repeats the acceptance criteria |
+| Repository map | `site/README.md` and `site/AGENTS.md` describe the folder structure (pages, `css/`, `js/`, `lang/`, `img/`, `.htaccess`); the review prompt names the folder `tsis-01/site/` and the file types in it |
+| Constraints | InfinityFree free hosting, static files only, no backend, no database, no build step; system fonts and SVG only; never publish a student ID, phone number or home address |
+| Relevant files | For the first version: the prompt with my facts; for the clean-up: the files with placeholders (`about.html`, `projects.html`, `js/form.js`, `lang/*.json`); for the review: all files in `site/` and `report.md` §2.2–2.3 |
 
 ### 8.2 The agentic review
 
 The prompt you sent the reviewing agent, exactly. It reviews the code against your requirements,
 security, accessibility and maintainability.
 
+Reviewing agent: Claude Opus 5.5 (`claude-opus-5-5`), 2026-12-11.
+
 ```text
-(paste here)
+Review the static website in tsis-01/site/ (HTML, CSS, vanilla JS, lang/*.json, .htaccess) against:
+1) my requirements in tsis-01/report.md §2.2–2.3 (FR-01..FR-11, NFR-01..NFR-07, AC-01..AC-07);
+2) security (XSS, headers, HTTPS, secrets);
+3) accessibility (keyboard, focus, motion, screen readers, WCAG 2.2 AA);
+4) maintainability (duplication, caching, failure handling).
+Constraints: InfinityFree free hosting, static files only, no backend, no database, no build step.
+List concrete findings with the file, the problem and a suggested fix.
 ```
 
 ### 8.3 Suggestions and decisions
@@ -423,11 +431,11 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | # | Suggestion | Decision | Reason | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
-| 4 | | | | |
-| 5 | | | | |
+| 1 | `img/hero.svg`: the cursor blinks forever and ignores “reduce motion” (WCAG 2.2.2); remove the `<animate>` | accepted | An endless animation can distract people who are sensitive to motion, and the cursor adds nothing; removing it is one line | `<animate>` removed from `img/hero.svg`; the picture still shows the cursor |
+| 2 | `.htaccess`: no Content-Security-Policy; add one that allows scripts, styles and images only from the site itself | accepted | Another layer against XSS (NFR-06); the site uses only its own files, so nothing breaks | `Header set Content-Security-Policy "default-src 'self'; …"` in `.htaccess` |
+| 3 | `js/i18n.js`: if a translation file fails to load, the switch shows the new language while the text stays in the old one; put the switch back | accepted | The switch must never show a language the page is not in; this is the graceful failure in §7.5 | Local test with `lang/ru.json` blocked: the switch went back to KAZ and the page stayed in Kazakh |
+| 4 | Browsers keep old JS and CSS (my T-11); add a build step that puts a content hash into every file name | corrected | The cause is right, but my constraints say no build step; I kept the idea and added `?v=2` by hand to the CSS and JS links | `?v=2` on `style.css`, `i18n.js` and `form.js` in all five pages; T-11 / T-17 |
+| 5 | `js/form.js`: `mailto` does not work without a mail program; replace it with a PHP script that sends the e-mail from the server | rejected | It goes against my baseline (no server code) and §3.4 (no messages stored on the site); free InfinityFree hosting cannot send mail reliably | Baseline in §2.1, contact method in §3.4 |
 
 ---
 
@@ -476,3 +484,11 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
      lang/kk.json, ru.json and en.json made ..." -->
 
 <!-- Write your reflection below this line -->
+
+I started this project thinking AI would generate my portfolio site in one clean pass, so I was surprised when my first prompt almost caused a major problem. Because I asked for work experience and project details without giving real facts, the model was ready to invent my biography, which went straight against my own False claims risk in section 3.3. I had to step back, remove experience sections, add a strict facts-only block, and tell the model to leave placeholders instead of guessing. I also caught a wrong repository link and pointed it to `BIS_Online_Shop-main-2` before committing the first five-page build (`6425232`) with `lang/*.json`, `.htaccess`, and a `mailto:` form. Later, in commits `265fd2f` and `27a4fb6`, I replaced four placeholders with real information: my 2024–2028 study years, my role as a tester and my work on the "Support" section of the shop, and separate localized spellings of my name (`Қойбағар Оразбай`, `Койбагар Оразбай`, `Koibagar Orazbay`). I also chose a dropdown menu with `KAZ/RUS/ENG` instead of country flags because flags do not match languages in Kazakhstan, moved all three languages to must-have status, and created `orazbaycite@gmail.com` instead of using my personal email.
+
+When I tested the site on InfinityFree, I checked Kazakh as a native speaker and read every Russian and English page myself. Out of 17 tests, 16 passed, and the single failure (`T-11`) taught me more than the passing checks. Even after I uploaded the updated files, the contact form kept opening `your-site-email@example.com`. At first I thought my code edit failed, so I did not expect the real cause to be browser caching of the old `form.js` file; when I tested again in a private window (`T-17`), it worked properly. I also ran an XSS check (`T-12`) by submitting `<img src=x onerror=alert(1)>` in the form, and the payload came through as plain text without running a script (`NFR-06`), alongside working HTTPS redirects and custom 404 handling.
+
+Even though the live site works, several practical limitations remain. Returning visitors can still load stale cached JavaScript files like `form.js` (`T-11`) because I have not added version tags yet, which risks showing outdated form behavior. The `mailto:` contact form also depends on the visitor having a mail app configured and does not store messages anywhere. On top of that, translations rely on JavaScript and fall back to English HTML if scripts are off, while InfinityFree adds DNS delay on new subdomains and a bot-check screen that blocks automated tools like `curl` or grading checkers.
+
+If I started over from the beginning, I would write my verified personal facts and privacy rules before writing any generation prompt, and I would plan cache versioning from day one. My next concrete improvement is adding `?v=2` query parameters to `form.js` and other static assets so browsers fetch fresh files right after deployment, followed by replacing `mailto:` with a real form backend and adding more project cards to the academic projects section.

@@ -19,9 +19,7 @@
   <rect x="208" y="134" width="60" height="8" rx="4" fill="#2a3a31"/>
   <rect x="130" y="152" width="140" height="8" rx="4" fill="#9fb3a7" opacity="0.6"/>
   <rect x="116" y="170" width="40" height="8" rx="4" fill="#3ddc84"/>
-  <rect x="116" y="188" width="8" height="10" fill="#3ddc84">
-    <animate attributeName="opacity" values="1;0;1" dur="1.2s" repeatCount="indefinite"/>
-  </rect>
+  <rect x="116" y="188" width="8" height="10" fill="#3ddc84"/>
   <!-- laptop base -->
   <path d="M70 226 h280 l-16 20 h-248 z" fill="#1c2721" stroke="#3ddc84" stroke-width="3" stroke-linejoin="round"/>
   <rect x="186" y="230" width="48" height="5" rx="2.5" fill="#2a3a31"/>
