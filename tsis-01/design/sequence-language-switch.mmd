@@ -1,0 +1,22 @@
+%% Behaviour: sequence diagram for switching the language (FR-09, US-03, AC-03)
+sequenceDiagram
+    actor V as Visitor
+    participant P as Page (about.html)
+    participant I as i18n.js
+    participant S as localStorage
+    participant J as ru.json / kk.json / en.json
+
+    V->>P: opens About me
+    P->>I: load
+    I->>S: read saved language
+    S-->>I: ru (or nothing, then the default)
+    I->>J: fetch ru.json
+    J-->>I: texts
+    I->>P: put texts into elements (textContent)
+    V->>P: chooses KAZ in the language switch
+    P->>I: change language to kk
+    I->>S: save kk
+    I->>J: fetch kk.json
+    J-->>I: texts
+    I->>P: replace texts, set html lang to kk
+    P-->>V: About me in Kazakh, same page, menu included

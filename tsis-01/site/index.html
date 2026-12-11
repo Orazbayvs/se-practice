@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Koibagar Orazbay — Information Systems student at KBTU. Résumé website for the Software Engineering course.">
+  <title data-i18n="meta.title.home">Koibagar Orazbay — Home</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css?v=2">
+  <script src="/js/i18n.js?v=2" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="common.skip">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/index.html" data-i18n="common.name">Koibagar Orazbay</a>
+      <nav class="site-nav" aria-label="Main" data-i18n-attr="aria-label:common.nav.label">
+        <ul>
+          <li><a href="/index.html" aria-current="page" data-i18n="nav.home">Home</a></li>
+          <li><a href="/about.html" data-i18n="nav.about">About me</a></li>
+          <li><a href="/projects.html" data-i18n="nav.projects">Projects</a></li>
+          <li><a href="/contact.html" data-i18n="nav.contact">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="lang-switch">
+        <label for="lang-select" class="visually-hidden" data-i18n="common.lang.label">Language</label>
+        <select id="lang-select">
+          <option value="kk">KAZ</option>
+          <option value="ru">RUS</option>
+          <option value="en" selected>ENG</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero container">
+      <div class="hero-text">
+        <p class="eyebrow" data-i18n="home.hello">Hi, I am</p>
+        <h1 data-i18n="common.name">Koibagar Orazbay</h1>
+        <p class="role" data-i18n="home.role">Information Systems student (bachelor's) at KBTU</p>
+        <p data-i18n="home.intro">This is my résumé website, made for the Software Engineering course.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="/projects.html" data-i18n="home.cta.projects">See my projects</a>
+          <a class="btn btn-ghost" href="/contact.html" data-i18n="home.cta.contact">Contact me</a>
+        </div>
+      </div>
+      <img class="hero-img" src="/img/hero.svg" width="420" height="320" alt="Illustration: a laptop with code on a dark green background" data-i18n-attr="alt:home.hero.alt">
+    </section>
+
+    <section class="container section" aria-labelledby="skills-title">
+      <h2 id="skills-title" data-i18n="home.skills.title">Key skills</h2>
+      <ul class="chips">
+        <li>C++</li>
+        <li>Java</li>
+        <li data-i18n="skill.oop">OOP</li>
+        <li data-i18n="skill.ads">ADS</li>
+        <li data-i18n="skill.networks">Networks</li>
+        <li data-i18n="skill.english">English B1</li>
+      </ul>
+    </section>
+
+    <section class="container section" aria-labelledby="sections-title">
+      <h2 id="sections-title" data-i18n="home.sections.title">On this site</h2>
+      <div class="cards">
+        <a class="card card-link" href="/about.html">
+          <h3 data-i18n="nav.about">About me</h3>
+          <p data-i18n="home.card.about">Education, projects and technical skills.</p>
+        </a>
+        <a class="card card-link" href="/projects.html">
+          <h3 data-i18n="nav.projects">Projects</h3>
+          <p data-i18n="home.card.projects">My study projects with their tasks and stack.</p>
+        </a>
+        <a class="card card-link" href="/contact.html">
+          <h3 data-i18n="nav.contact">Contact</h3>
+          <p data-i18n="home.card.contact">Write to me through the form or find me on GitHub.</p>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a href="https://github.com/Orazbayvs" target="_blank" rel="noopener noreferrer" class="icon-link">
+        <img src="/img/code.svg" width="20" height="20" alt="">
+        <span>GitHub</span>
+      </a>
+      <p>© <span class="js-year">2026</span> <span data-i18n="common.name">Koibagar Orazbay</span></p>
+    </div>
+  </footer>
+</body>
+</html>

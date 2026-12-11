@@ -1,0 +1,21 @@
+@startsalt
+' Low-fidelity desktop wireframe (1280 px), Home page. Same header and footer on every page.
+{+
+  { <b>Orazbay Koibagar | Home | About me | Projects | Contact | ^KAZ / RUS / ENG^ }
+  ---
+  {
+    {
+      <b>Hi, I am Orazbay Koibagar
+      Software Engineering student at KBTU
+      This is my résumé website for the Software Engineering course
+      [ See my projects ] | [ Contact me ]
+    } | {+
+      .
+      [ SVG illustration ]
+      .
+    }
+  }
+  ---
+  { GitHub link | © current year }
+}
+@endsalt
