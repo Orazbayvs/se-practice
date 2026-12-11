@@ -117,7 +117,7 @@ is optional: a question you asked me, and the answer, if any.
 | --- | --- | --- | --- | --- |
 | CP1 Requirements | 2026-12-07 | 999887a | — | Baseline, 11 FR, 7 NFR, 7 user stories with Given / When / Then criteria, backlog in two iterations, content inventory, personal details, five risks and the contact method |
 | CP2 Design | 2026-12-07 | ce11da8 | Asked the teacher whether I may use a paid Claude plan for vibe-coding; answer: allowed, the important part is to record the exact prompts | Setup (§1), sitemap, desktop and mobile wireframes, sequence and component diagrams, architecture, two design decisions, reused components; system fonts chosen |
-| CP3 Prototype | 2026-12-07 | | — | First AI output committed unchanged (`6425232`); clean-up (`265fd2f`): real facts instead of placeholders, the name in three languages, the site e-mail; first deploy to InfinityFree, HTTPS, the http→https redirect and the 404 page checked in a browser; iteration 1 done |
+| CP3 Prototype | 2026-12-07 | 27a4fb6 | — | First AI output committed unchanged (`6425232`); clean-up (`265fd2f`): real facts instead of placeholders, the name in three languages, the site e-mail; first deploy to InfinityFree, HTTPS, the http→https redirect and the 404 page checked in a browser; iteration 1 done |
 | CP4 Quality | | | | |
 | CP5 Launch | | | | |
 
@@ -293,23 +293,30 @@ first four each at least once. Use the columns of your three languages.
 
 | Element | Kind | Kazakh | Russian | English |
 | --- | --- | --- | --- | --- |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
+| Menu: Home | navigation | Басты бет | Главная | Home |
+| Menu: About me | navigation | Мен туралы | Обо мне | About me |
+| Menu: Contact | navigation | Байланыс | Контакты | Contact |
+| Button: Send (form) | button | Жіберу | Отправить | Send |
+| Button: See my projects (Home) | button | Жобаларым | Мои проекты | See my projects |
+| Button: back to Home (404) | button | Басты бетке | На главную | Back to Home |
+| Error: empty e-mail | validation | Электрондық пошта мекенжайын енгізіңіз. | Введите адрес электронной почты. | Please enter your e-mail. |
+| Error: invalid e-mail | validation | Дұрыс мекенжай енгізіңіз, мысалы name@example.com. | Введите корректный адрес, например name@example.com. | Please enter a valid e-mail, for example name@example.com. |
+| Error: message too short | validation | Хабарлама жазыңыз (кемінде 10 таңба). | Напишите сообщение (не менее 10 символов). | Please write a message (at least 10 characters). |
+| Page title: Home | metadata | Қойбағар Оразбай — Басты бет | Койбагар Оразбай — Главная | Koibagar Orazbay — Home |
+| Page title: 404 | metadata | 404 — Бет табылмады | 404 — Страница не найдена | 404 — Page not found |
+| Name | content | Қойбағар Оразбай | Койбагар Оразбай | Koibagar Orazbay |
+| Home: introduction | content | Бұл — Software Engineering курсы үшін жасалған менің түйіндеме сайтым. | Это мой сайт-резюме, сделанный для курса Software Engineering. | This is my résumé website, made for the Software Engineering course. |
+| About me: lead | content | Мен ҚБТУ-да Information Systems мамандығы бойынша оқимын. Бұл бет — менің қысқаша түйіндемем. | Я изучаю Information Systems в КБТУ. Эта страница — моё краткое резюме. | I study Information Systems at KBTU. This page is my short résumé. |
+| Projects: BIS Online Shop tasks | content | Авторизация; сатып алушы немесе дүкен ретінде тіркелу; қолдау бөлімі; интерфейстің бірнеше тілі. | Авторизация; регистрация как покупатель или как магазин; раздел поддержки; несколько языков интерфейса. | Sign-in; registration as a buyer or as a shop; a support section; several interface languages. |
 
 ### 6.2 Review and encoding
 
 | | |
 | --- | --- |
-| How I reviewed the translations (and which tools assisted) | |
-| How the switch keeps the visitor on the same page | |
-| `lang` attribute per language | |
-| UTF-8 and Kazakh letters checked on the deployed site | |
+| How I reviewed the translations (and which tools assisted) | The translations were made by Claude (AI). I checked the Kazakh version myself, because Kazakh is my first language. I also checked the Russian and English versions on all pages |
+| How the switch keeps the visitor on the same page | The KAZ / RUS / ENG drop-down does not load another page: `i18n.js` replaces the texts on the current page from `lang/<code>.json`, so the visitor stays where they are; the choice is saved in `localStorage` and applied on every next page |
+| `lang` attribute per language | `i18n.js` sets `<html lang="kk">`, `lang="ru"` or `lang="en"` when the language changes; the HTML starts with `lang="en"`, the fallback text |
+| UTF-8 and Kazakh letters checked on the deployed site | Every page has `<meta charset="UTF-8">`. On https://orazbay.page.gd in Kazakh the letters ә, ғ, қ, ң, ұ, ү, і (for example «Сәлем», «Қойбағар», «Менің», «Бұл», «үшін», «Негізгі») and the Cyrillic text display correctly; ө and һ do not occur in the site's texts |
 
 ---
 
@@ -321,12 +328,13 @@ Every acceptance criterion from §2.3. **Result:** `PASS` or `FAIL`.
 
 | Criterion | Requirement(s) | Test(s) | Result |
 | --- | --- | --- | --- |
-| AC-01 | | | |
-| AC-02 | | | |
-| AC-03 | | | |
-| AC-04 | | | |
-| AC-05 | | | |
-| AC-06 | | | |
+| AC-01 | FR-01, FR-02 | T-01, T-02 | PASS |
+| AC-02 | FR-04 | T-07 | PASS |
+| AC-03 | FR-09 | T-03, T-04 | PASS |
+| AC-04 | FR-05, FR-06 | T-09, T-10 | PASS |
+| AC-05 | NFR-01 | T-05 | PASS |
+| AC-06 | FR-10 | T-15 | PASS |
+| AC-07 | NFR-03 | T-13 | PASS |
 
 ### 7.2 Executed tests
 
@@ -336,18 +344,23 @@ accessibility, browser compatibility, error handling, deployed-site: all nine at
 
 | ID | Category | Steps | Expected | Observed | Result | Environment |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-01 | | | | | | |
-| T-02 | | | | | | |
-| T-03 | | | | | | |
-| T-04 | | | | | | |
-| T-05 | | | | | | |
-| T-06 | | | | | | |
-| T-07 | | | | | | |
-| T-08 | | | | | | |
-| T-09 | | | | | | |
-| T-10 | | | | | | |
-| T-11 | | | | | | |
-| T-12 | | | | | | |
+| T-01 | navigation | On every page, click each of the four menu items | The right page opens and the current item is highlighted | As expected on all pages | PASS | Safari, macOS (MacBook), https://orazbay.page.gd |
+| T-02 | navigation | Open Home and look at the first screen | Name, “Information Systems student at KBTU” and the Software Engineering course sentence are visible | As expected | PASS | Safari, macOS (MacBook), https://orazbay.page.gd |
+| T-03 | language switching | Open About me in RUS, choose KAZ | The page and the menu switch to Kazakh, the address stays the same | As expected | PASS | Safari, macOS (MacBook), https://orazbay.page.gd |
+| T-04 | language switching | Choose ENG, go to Projects, reload (Cmd+R) | The site is still in English | As expected | PASS | Safari, macOS (MacBook), https://orazbay.page.gd |
+| T-05 | responsive layout | Open every page on a phone | No horizontal scroll; the menu is visible | As expected | PASS | Safari, iPhone, https://orazbay.page.gd |
+| T-06 | responsive layout | Open every page in a full-size window on a large screen | Nothing is stretched or broken | As expected | PASS | Safari, macOS (MacBook), https://orazbay.page.gd |
+| T-07 | links | Projects → “View the code on GitHub” | The BIS_Online_Shop-main-2 repository opens | As expected | PASS | Safari, macOS (MacBook), https://orazbay.page.gd |
+| T-08 | links | Click GitHub in the footer and on Contact | The Orazbayvs GitHub profile opens | As expected | PASS | Safari, macOS (MacBook), https://orazbay.page.gd |
+| T-09 | forms | Contact: fill in name and message, leave e-mail empty, press Send | An error next to the e-mail field in the current language; the e-mail program does not open | As expected | PASS | Safari, macOS (MacBook), https://orazbay.page.gd |
+| T-10 | forms | Type `abc` in the e-mail field, press Send | The “enter a valid e-mail” error is shown | As expected | PASS | Safari, macOS (MacBook), https://orazbay.page.gd |
+| T-11 | forms | Fill in all fields correctly, press Send | The e-mail program opens with a message to orazbaycite@gmail.com | The e-mail program opened, but “To” was `your-site-email@example.com`: the browser still used the old cached `form.js`, although the file on the server already had the new address | FAIL | Safari, macOS (MacBook), https://orazbay.page.gd |
+| T-12 | forms | Put `<img src=x onerror=alert(1)>` in the message, fill the rest correctly, press Send | No pop-up; the text goes into the e-mail as plain text | No pop-up; the e-mail body shows the text literally | PASS | Safari, macOS (MacBook), https://orazbay.page.gd |
+| T-13 | accessibility | On Home press Option+Tab repeatedly | “Skip to content”, the menu, the language switch and the buttons are focused in order with a visible frame | As expected | PASS | Safari, macOS (MacBook), https://orazbay.page.gd |
+| T-14 | browser compatibility | Open the site in a second browser and repeat the main steps | It looks and works the same | As expected | PASS | Chrome, macOS (MacBook), https://orazbay.page.gd |
+| T-15 | error handling | Open https://orazbay.page.gd/qwerty | The site's own 404 page with a link to Home | As expected | PASS | Safari, macOS (MacBook), https://orazbay.page.gd |
+| T-16 | deployed-site | Type `http://orazbay.page.gd` | The address changes to `https://` | As expected | PASS | Safari, macOS (MacBook), https://orazbay.page.gd |
+| T-17 | forms | Retest of T-11 in a private window (no cache) | The e-mail program opens with a message to orazbaycite@gmail.com | “To”: orazbaycite@gmail.com; subject and body in Russian as chosen | PASS | Safari private window, macOS (MacBook), https://orazbay.page.gd |
 
 ### 7.3 Automated checks
 
