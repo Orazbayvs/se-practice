@@ -14,31 +14,31 @@ schema: 1
 assignment: "tsis-01"           # do not edit
 
 student:
-  name:                         # as in the university register
+  name: "Orazbay Koibagar"  # as in the university register
   student_id:                   # e.g. 00X000000  (here only: never on the website)
   group:                        # your group code, as in the timetable
-  github:                       # username only, not a URL
+  github: "Orazbayvs"  # username only, not a URL
 
 assistant:
-  tool:                         # the vibe-coding platform or assistant, e.g. Bolt.new, Lovable, Cursor
-  model:                        # exactly as in report.md section 1, or: not displayed
+  tool: "Claude (claude.ai)"  # the vibe-coding platform or assistant, e.g. Bolt.new, Lovable, Cursor
+  model: "Claude Opus 5.5"  # exactly as in report.md section 1, or: not displayed
 
 site:                           # exactly as in report.md section 9.1
-  url:                          # https://your-name.infinityfreeapp.com  - HTTPS, no student ID
+  url: "https://orazbay.page.gd"  # https://your-name.infinityfreeapp.com  - HTTPS, no student ID
   final_commit:                 # the commit the release was built from
-  release_tag:                  # e.g. tsis-01-release
-  launch_date:                  # YYYY-MM-DD
-  languages: []                 # the language codes of the site, e.g. [kk, ru, en]
-  authentication:               # none | implemented
+  release_tag: "tsis-01-release"  # e.g. tsis-01-release
+  launch_date: 2026-12-11  # YYYY-MM-DD
+  languages: [kk, ru, en]  # the language codes of the site, e.g. [kk, ru, en]
+  authentication: none  # none | implemented
 
 counts:                         # the checker prints these under --json "measured"
-  functional_requirements:      # FR rows in report.md 2.2
-  nonfunctional_requirements:   # NFR rows in report.md 2.2
-  user_stories:                 # US rows in report.md 2.3
-  acceptance_criteria:          # AC rows in report.md 2.3
-  tests:                        # executed tests in report.md 7.2
-  tests_passed:                 # of those, PASS
-  exchanges:                    # complete exchanges in ai-evidence.md
+  functional_requirements: 11  # FR rows in report.md 2.2
+  nonfunctional_requirements: 7  # NFR rows in report.md 2.2
+  user_stories: 7  # US rows in report.md 2.3
+  acceptance_criteria: 7  # AC rows in report.md 2.3
+  tests: 17  # executed tests in report.md 7.2
+  tests_passed: 16  # of those, PASS
+  exchanges: 6  # complete exchanges in ai-evidence.md
 
 checker:                        # from your LAST run of python tests/check_tsis.py
   pass:
@@ -53,9 +53,11 @@ review_findings:
   # NFR-01), a story (US-01), a criterion (AC-01), a test (T-01), or a file.
   # Worthless:        "The agent found some accessibility problems"
   # Worth everything: "NFR-03: site/index.html had 4 images without alt; axe flagged them, fixed in a1b2c3d - accepted"
-  -
-  -
-  -
+  - "NFR-03: site/img/hero.svg blinked forever and ignored reduced motion; the <animate> was removed - accepted"
+  - "NFR-06: site/.htaccess had no Content-Security-Policy; a self-only CSP header was added - accepted"
+  - "FR-09: site/js/i18n.js left the switch on a language whose file failed to load; it now goes back to the current language - accepted"
+  - "T-11: stale cached JS and CSS; the agent's build-step hashing was replaced by a manual ?v=2 on the links - corrected"
+  - "FR-07: site/js/form.js mailto replaced by a PHP mail script; it breaks the no-backend baseline in 2.1 - rejected"
 
 honesty:
   free_plans_only:              # yes | no   no subscription, host or domain was bought

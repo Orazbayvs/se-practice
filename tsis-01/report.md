@@ -445,12 +445,12 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | | |
 | --- | --- |
-| Public URL (https://…) | |
+| Public URL (https://…) | https://orazbay.page.gd |
 | Final commit | |
-| Release tag | |
-| Launch date | |
-| Hosting limitations | |
-| Known limitations | |
+| Release tag | `tsis-01-release` |
+| Launch date | 2026-12-07 (first deploy); final release 2026-12-11 |
+| Hosting limitations | Free InfinityFree hosting: a new subdomain can take up to 72 hours to appear in DNS; a bot-check page blocks automated tools (curl, the checker, validators by URL), so deployed checks were done in a browser; the File Manager sometimes fails an upload with a network error and the file must be uploaded again |
+| Known limitations | Browsers can keep old JS / CSS (T-11), now reduced with `?v=2`; the form needs a mail program on the visitor's device and stores no messages; without JavaScript the site shows only English; one project on the Projects page |
 
 ### 9.2 Checks on the deployed site
 
@@ -458,11 +458,11 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | Check | Result | Note |
 | --- | --- | --- |
-| Every language | | |
-| Every navigation path | | |
-| Every asset (images, fonts, styles) | | |
-| Every form | | |
-| Mobile layout | | |
+| Every language | PASS | KAZ, RUS and ENG on all five pages, in a private window after the final upload; Kazakh letters display correctly (T-03, T-04) |
+| Every navigation path | PASS | All four menu items on every page, the buttons on Home and the link back from 404 (T-01, T-15) |
+| Every asset (images, fonts, styles) | PASS | Styles, SVG images and the favicon load; system fonts, no font files (after the final upload with `?v=2`) |
+| Every form | PASS | Empty and invalid fields show errors in the current language; a valid form opens the e-mail program to orazbaycite@gmail.com (T-09, T-10, T-12, T-17) |
+| Mobile layout | PASS | Safari on iPhone: no horizontal scroll, the menu is visible (T-05) |
 
 ### 9.3 Checks I am keeping as FAIL or ERROR
 
@@ -470,7 +470,7 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| L1 | The checker requires a free plan. I used Claude on a paid Pro plan for vibe-coding; I asked the teacher on 2026-12-07 and he allowed it, saying that the important part is to record the exact prompts (§2.5). §1 states the paid plan honestly |
 
 ---
 
