@@ -88,3 +88,16 @@ describe('validation and hostile input (SC6)', () => {
     }
   });
 });
+
+describe('Week 13 regression: the 121-minute message', () => {
+  test('C3: 121 minutes is too_long and says the limit', () => {
+    const result = checkRequest(req('11:30', 121));
+    expect(result).toMatchObject({ isAvailable: false, reasonCode: 'too_long' });
+    expect(result.message).toContain('120');
+    expect(result.message).toContain('121 minutes');
+    expect(result.message).toMatch(/120 minutes or less/);
+  });
+  test('C2: 120 minutes is still available (the limit itself)', () => {
+    expect(checkRequest(req('11:30', 120))).toMatchObject({ isAvailable: true, reasonCode: 'available' });
+  });
+});
