@@ -32,7 +32,8 @@ was observed:** yes
 **No credentials of any kind (hosting, e-mail, platform, test accounts) are anywhere in `tsis-01/`:** yes
 
 **Anything I accepted from the AI without fully understanding it:**
-<!-- nothing -->
+<!-- Name the file and the part. You will be asked to explain your code at the defence. -->
+nothing
 
 Signed: Koibagar Orazbay
 Date: 11.12.2026
