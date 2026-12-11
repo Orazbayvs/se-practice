@@ -1,0 +1,38 @@
+diff --git a/week-13/app/src/contract/contract.test.ts b/week-13/app/src/contract/contract.test.ts
+index e9db632..af1a06c 100644
+--- a/week-13/app/src/contract/contract.test.ts
++++ b/week-13/app/src/contract/contract.test.ts
+@@ -88,3 +88,16 @@ describe('validation and hostile input (SC6)', () => {
+     }
+   });
+ });
++
++describe('Week 13 regression: the 121-minute message', () => {
++  test('C3: 121 minutes is too_long and says the limit', () => {
++    const result = checkRequest(req('11:30', 121));
++    expect(result).toMatchObject({ isAvailable: false, reasonCode: 'too_long' });
++    expect(result.message).toContain('120');
++    expect(result.message).toContain('121 minutes');
++    expect(result.message).toMatch(/120 minutes or less/);
++  });
++  test('C2: 120 minutes is still available (the limit itself)', () => {
++    expect(checkRequest(req('11:30', 120))).toMatchObject({ isAvailable: true, reasonCode: 'available' });
++  });
++});
+diff --git a/week-13/app/src/contract/rules.ts b/week-13/app/src/contract/rules.ts
+index df042d0..a0f6285 100644
+--- a/week-13/app/src/contract/rules.ts
++++ b/week-13/app/src/contract/rules.ts
+@@ -30,7 +30,11 @@ export function checkAvailability(
+ 
+   if (start <= now) return unavailable('past_time', 'Choose a start time later than now.');
+   if (durationMinutes > MAX_DURATION_MINUTES) {
+-    return unavailable('too_long', 'A booking can last at most 120 minutes.');
++    return unavailable(
++      'too_long',
++      `${durationMinutes} minutes is too long: a booking can last at most ${MAX_DURATION_MINUTES} minutes. ` +
++        `Choose ${MAX_DURATION_MINUTES} minutes or less, or split the booking.`
++    );
+   }
+   if (roomBlocked) return unavailable('room_blocked', `${ROOM_LABEL} is blocked.`);
+ 
